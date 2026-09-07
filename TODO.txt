@@ -1,0 +1,9 @@
+use cases
+user stories
+list down routes with HTTP methods
+Create a mental map and routes first
+define a hard working of v1
+think how will you synch and many scenarios what will happen
+
+Create a basic UI
+
