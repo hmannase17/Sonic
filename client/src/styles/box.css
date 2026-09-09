@@ -1,0 +1,12 @@
+.box-container{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.box-container img {
+  width: 18rem;
+  height: 18rem;
+  object-fit: cover;
+  border-radius: 8px;
+}
