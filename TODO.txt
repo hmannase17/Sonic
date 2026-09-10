@@ -1,9 +1,17 @@
 use cases
 user stories
-list down routes with HTTP methods
-Create a mental map and routes first
-define a hard working of v1
 think how will you synch and many scenarios what will happen
 
-Create a basic UI
+Add a notification thing and configure it's components
+Add a search in friends and mark as read in notification
+Do not make multiple DB calls whenever user clicks notification, make one time at user log in and when some other user invites him and also
+    add a indicator for online status and notification status
+The active friends must be bold and inactive must have less opacity
+Whenever a user logs in, We check for his friendList and depending on which other user is active also, we update the active user's notification
 
+Add button functionalities in the onClickHandlers 
+Add message format like {friend} invites you in notifications
+Add message format like {friend} is active / inactive in friends
+
+
+Add a little Animation like tunes flowing randomly in the box

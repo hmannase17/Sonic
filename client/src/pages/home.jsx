@@ -2,22 +2,51 @@ import Animation from "/src/components/animation";
 import Box from "/src/components/box";
 import Header from "/src/components/header";
 import Footer from "/src/components/footer";
+import Container from "/src/components/container";
 
-export default function Home() {
+import "../styles/home.css";
+
+export default function Home({
+  isLoggedIn,
+  isNotificationOn,
+  setIsNotificationOn,
+  isFriendOn,
+  setIsFriendOn
+}) {
+  const isPanelOpen = isNotificationOn || isFriendOn;
+
   return (
-    <>
-      <Header />
+    <div className="home">
 
-      <div className="middle">
-        <Animation />
+      <Header
+        isLoggedIn={isLoggedIn}
+        isNotificationOn={isNotificationOn}
+        setIsNotificationOn={setIsNotificationOn}
+        isFriendOn={isFriendOn}
+        setIsFriendOn={setIsFriendOn}
+      />
 
-        <div className="left">
-          <Box>Create-Room</Box>
-          <Box>Join-Room</Box>
+      <main className={`middle ${isPanelOpen ? "side-open" : ""}`}>
+
+        <div className="main-content">
+          <Animation />
+
+          <div className="left">
+            <Box>Create-Room</Box>
+            <Box>Join-Room</Box>
+          </div>
         </div>
-      </div>
+
+        {isPanelOpen && (
+          <div className="hidden-container">
+            <Container isNotificationOn={isNotificationOn} isFriendOn={isFriendOn}/>
+          </div>
+        )}
+
+      </main>
 
       <Footer />
-    </>
+
+    </div>
   );
 }

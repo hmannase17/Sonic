@@ -1,12 +1,92 @@
-.box-container{
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+/* =========================================================
+   BOX
+   ========================================================= */
+
+.box-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+
+  width: fit-content;
 }
+
+/* =========================================================
+   BOX IMAGE
+   ========================================================= */
 
 .box-container img {
   width: 18rem;
   height: 18rem;
+
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
+
+  transition:
+    transform var(--transition-normal),
+    box-shadow var(--transition-normal);
+}
+
+.box-container img:hover {
+  transform: scale(1.03);
+  box-shadow: var(--shadow-md);
+}
+
+
+/* =========================================================
+   BOX BUTTON
+   ========================================================= */
+
+.box-container button {
+  padding: var(--space-2) var(--space-4);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+
+  font-family: var(--font-primary);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+
+  cursor: pointer;
+
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.box-container button:hover {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.box-container button:active {
+  transform: scale(0.97);
+}
+
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (max-width: 768px) {
+  .box-container img {
+    width: 14rem;
+    height: 14rem;
+  }
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 480px) {
+  .box-container img {
+    width: 10rem;
+    height: 10rem;
+  }
 }
