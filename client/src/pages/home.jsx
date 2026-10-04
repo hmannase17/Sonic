@@ -29,8 +29,8 @@ export default function Home({
       <main className={`middle ${isPanelOpen ? "side-open" : ""}`}>
 
         <div className="main-content">
-          <Animation />
 
+          <Animation />
           <div className="left">
             <Box>Create-Room</Box>
             <Box>Join-Room</Box>

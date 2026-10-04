@@ -1,0 +1,52 @@
+.animation {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 1;
+  min-height: 80px;
+  max-height: 120px;
+  overflow: hidden;
+}
+
+.source {
+  position: absolute;
+  bottom: 2%;
+  left: 8%;
+  font-size: clamp(2rem, 5vw, 4rem);
+}
+
+.particles {
+  position: absolute;
+  bottom: 25%;
+  left: 16%;
+  width: 1px;
+  height: 1px;
+}
+
+.particle {
+  position: absolute;
+  font-size: var(--size);
+  animation: float var(--duration) ease-out forwards;
+}
+
+/* the animation used */
+@keyframes float { 
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+
+  /* creates a fade effect */
+  15% {  
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform:
+      translate(
+        var(--move-x),
+        calc(var(--move-y) * -1)  /*In CSS Down is +Y*/
+      )
+      rotate(var(--rotation));
+  }
+}

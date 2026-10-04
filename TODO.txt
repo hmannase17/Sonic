@@ -12,6 +12,7 @@ Whenever a user logs in, We check for his friendList and depending on which othe
 Add button functionalities in the onClickHandlers 
 Add message format like {friend} invites you in notifications
 Add message format like {friend} is active / inactive in friends
+fix the functionalities of notification and friends
 
 
 Add a little Animation like tunes flowing randomly in the box
