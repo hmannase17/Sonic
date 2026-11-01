@@ -11,13 +11,12 @@ export default function Home({
   isNotificationOn,
   setIsNotificationOn,
   isFriendOn,
-  setIsFriendOn
+  setIsFriendOn,
 }) {
   const isPanelOpen = isNotificationOn || isFriendOn;
 
   return (
     <div className="home">
-
       <Header
         isLoggedIn={isLoggedIn}
         isNotificationOn={isNotificationOn}
@@ -27,10 +26,17 @@ export default function Home({
       />
 
       <main className={`middle ${isPanelOpen ? "side-open" : ""}`}>
-
         <div className="main-content">
-
           <Animation />
+
+          <div className="home-hero-text">
+            <span className="home-eyebrow">SYNCHRONIZED AUDIO EXPERIENCE</span>
+            <h1 className="home-title">Music Sounds Better Together</h1>
+            <p className="home-subtitle">
+              Start a room to broadcast your favorite tracks or join friends to listen in perfect sync.
+            </p>
+          </div>
+
           <div className="left">
             <Box>Create-Room</Box>
             <Box>Join-Room</Box>
@@ -39,14 +45,15 @@ export default function Home({
 
         {isPanelOpen && (
           <div className="hidden-container">
-            <Container isNotificationOn={isNotificationOn} isFriendOn={isFriendOn}/>
+            <Container
+              isNotificationOn={isNotificationOn}
+              isFriendOn={isFriendOn}
+            />
           </div>
         )}
-
       </main>
 
       <Footer />
-
     </div>
   );
 }

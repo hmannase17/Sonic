@@ -27,11 +27,32 @@ function App() {
                                         setIsFriendOn={setIsFriendOn}
                                         />} />
 
-        <Route path="/create-room" element={<CreateRoom />} />
-        <Route path="/join-room" element={<JoinRoom />} />
+        <Route path="/create-room" element={<CreateRoom isLoggedIn={isLoggedIn} 
+                                                        isNotificationOn={isNotificationOn} 
+                                                        setIsNotificationOn={setIsNotificationOn}
+                                                        isFriendOn={isFriendOn}
+                                                        setIsFriendOn={setIsFriendOn}
+                                                        />} />
+        <Route path="/join-room" element={<JoinRoom isLoggedIn={isLoggedIn} 
+                                                        isNotificationOn={isNotificationOn} 
+                                                        setIsNotificationOn={setIsNotificationOn}
+                                                        isFriendOn={isFriendOn}
+                                                        setIsFriendOn={setIsFriendOn}
+                                                        />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/room" element={<Room />} />
+        <Route path="/room" element={<Room isLoggedIn={isLoggedIn} 
+                                            isNotificationOn={isNotificationOn} 
+                                            setIsNotificationOn={setIsNotificationOn}
+                                            isFriendOn={isFriendOn}
+                                            setIsFriendOn={setIsFriendOn}
+                                            />} />
+        <Route path="/room/:id" element={<Room isLoggedIn={isLoggedIn} 
+                                               isNotificationOn={isNotificationOn} 
+                                               setIsNotificationOn={setIsNotificationOn}
+                                               isFriendOn={isFriendOn}
+                                               setIsFriendOn={setIsFriendOn}
+                                               />} />
 
         <Route path="/about" element={<About />} />
         <Route path="/privacy" element={<Privacy />} />

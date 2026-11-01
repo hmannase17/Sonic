@@ -16,3 +16,5 @@ fix the functionalities of notification and friends
 
 
 Add a little Animation like tunes flowing randomly in the box
+Random Image in create/join room page
+Check for existing rooms and create rooms if not already present and then redirect to room/:id
