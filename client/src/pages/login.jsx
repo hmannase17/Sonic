@@ -2,10 +2,13 @@ import Footer from '../components/footer'
 import Animation from "/src/components/animation";
 import { useState } from "react"
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+
+const API_URL = import.meta.env.VITE_API_URL;
 
 import "../styles/login.css";
 
-export default function Login({setUser}){  // global user
+export default function Login({setGlobalUser}){  // global user
     const [username, setUsername] = useState("");  // local state
     const [password, setPassword] = useState("");
     const [mode, setMode] = useState("login");
@@ -96,12 +99,14 @@ export default function Login({setUser}){  // global user
                     {mode === "login" ? <LoginForm
                                             username={username}
                                             setUsername={setUsername}
+                                            setGlobalUser={setGlobalUser}
                                             password={password}
                                             setPassword={setPassword}
                                         /> 
                                         : <SignUpForm
                                             username={username}
                                             setUsername={setUsername}
+                                            setGlobalUser={setGlobalUser}
                                             email={email}
                                             setEmail={setEmail}
                                             password={password}
@@ -139,13 +144,45 @@ function HeaderLogin(){
     </>
 }
 
-function LoginForm({ username, setUsername, password, setPassword }) {
+function LoginForm({ username, setUsername, setGlobalUser, password, setPassword }) {
     const [showPassword, setShowPassword] = useState(false);
+    const [message, setMessage] = useState("");
+    
+    const navigate = useNavigate();
 
-    function handleSubmit(e) {
+    async function handleSubmit(e) {
         e.preventDefault();
 
-        // make request
+        try{
+            const response = await fetch(`${API_URL}/api/auth/login`, 
+                {
+                    method: "post",
+                    headers: {
+                            'Content-Type': 'application/json'
+                        },
+                    body: JSON.stringify({
+                        username,
+                        email: username,   // send both as same
+                        password
+                    })
+                }
+            );
+    
+            const data = await response.json();
+    
+            if (!response.ok) {  // fails
+                setMessage(data.message);
+                return;
+            }
+    
+            // navigate to the room page, and update the user details as well
+            setGlobalUser(data.user);  // set the object
+    
+            navigate("/home");
+        } catch(error){
+            setMessage("Unable to connect to the server. Please try again.");
+            return;
+        }
     }
     
     return (
@@ -157,7 +194,10 @@ function LoginForm({ username, setUsername, password, setPassword }) {
                     type="text"
                     id="login-username"
                     value={username}
-                    onChange={(e) => setUsername(e.target.value)}
+                    onChange={(e) => {
+                        setUsername(e.target.value);
+                        setMessage("");
+                    }}
                     placeholder="Enter your username or email"
                     autoComplete="username"
                     required
@@ -179,12 +219,17 @@ function LoginForm({ username, setUsername, password, setPassword }) {
                     type={showPassword ? "text" : "password"}
                     id="login-password"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) => {
+                        setPassword(e.target.value);
+                        setMessage("");
+                    }}
                     placeholder="Enter your password"
                     autoComplete="current-password"
                     required
                     />
             </div>
+
+            <div className="message">{message}</div>
 
             <div className="form-actions">
                 <button type="submit" className="btn-auth-submit">
@@ -197,19 +242,52 @@ function LoginForm({ username, setUsername, password, setPassword }) {
     );
 }
 
-function SignUpForm({username, setUsername, email, setEmail, password, setPassword, confirmPassword, setConfirmPassword}) {
+function SignUpForm({username, setUsername, setGlobalUser, email, setEmail, password, setPassword, confirmPassword, setConfirmPassword}) {
     const [showPassword, setShowPassword] = useState(false);
+    const [message, setMessage] = useState("");
     
-    function handleSubmit(e) {
+    const navigate = useNavigate();
+
+    async function handleSubmit(e) {
         e.preventDefault();
         
         if (password !== confirmPassword) {
-            // add error here later
-            alert("Passwords do not match");
+            setMessage("Passwords do not match");  // add error here later
             return;
         }
         
         // make request
+        try {
+            const response = await fetch(`${API_URL}/api/auth/signup`, 
+                {
+                    method: "post",
+                    headers: {
+                            'Content-Type': 'application/json'
+                        },
+                    body: JSON.stringify({
+                        username,
+                        email,
+                        password
+                    })
+                }
+            );
+    
+            const data = await response.json();
+    
+            if (!response.ok) {  // fails
+                setMessage(data.message);
+                return;
+            }
+    
+            // navigate to the room page, and update the user details as well
+            setGlobalUser(data.user);  // set the object
+            setEmail(data.user.email);
+    
+            navigate("/home");
+
+        } catch (error) {
+            setMessage("Unable to connect to the server. Please try again.");
+        }              
     }
     
     return (
@@ -221,7 +299,10 @@ function SignUpForm({username, setUsername, email, setEmail, password, setPasswo
                     type="text"
                     id="signup-username"
                     value={username}
-                    onChange={(e) => setUsername(e.target.value)}
+                    onChange={(e) => {
+                        setUsername(e.target.value)
+                        setMessage("");
+                    }}
                     placeholder="Choose a username"
                     autoComplete="username"
                     required
@@ -234,7 +315,10 @@ function SignUpForm({username, setUsername, email, setEmail, password, setPasswo
                     type="email"
                     id="signup-email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                        setEmail(e.target.value);
+                        setMessage("");
+                    }}
                     placeholder="Enter your email"
                     autoComplete="email"
                     required
@@ -256,7 +340,10 @@ function SignUpForm({username, setUsername, email, setEmail, password, setPasswo
                     type={showPassword ? "text" : "password"}
                     id="signup-password"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) => {
+                        setPassword(e.target.value);
+                        setMessage("");
+                    }}
                     placeholder="Create a password"
                     autoComplete="new-password"
                     required
@@ -269,12 +356,17 @@ function SignUpForm({username, setUsername, email, setEmail, password, setPasswo
                     type={showPassword ? "text" : "password"}
                     id="confirm-password"
                     value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    onChange={(e) => {
+                        setConfirmPassword(e.target.value);
+                        setMessage("");
+                    }}
                     placeholder="Confirm your password"
                     autoComplete="new-password"
                     required
                 />
             </div>
+
+            <div className="message">{message}</div>
 
             <div className="form-actions">
                 <button type="submit" className="btn-auth-submit">

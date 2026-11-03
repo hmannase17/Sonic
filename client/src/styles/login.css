@@ -411,6 +411,27 @@ body {
   align-items: center;
 }
 
+.message {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+
+    font-size: 0.85rem;
+    font-weight: 500;
+    line-height: 1.4;
+
+    color: #ff6b6b;
+    background: rgba(255, 107, 107, 0.10);
+    border: 1px solid rgba(255, 107, 107, 0.25);
+
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.message:empty {
+    display: none;
+}
+
 @media (max-width: 900px) {
   .center-div {
     grid-template-columns: 1fr;

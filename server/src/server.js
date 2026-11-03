@@ -1,4 +1,5 @@
 import express from 'express';
+import cors from 'cors';
 import dotenv from 'dotenv';
 
 import authRoutes from './routes/auth.route.js';
@@ -6,6 +7,9 @@ import roomRoutes from './routes/room.route.js';
 
 const app = express();
 dotenv.config();  // loads env file
+
+// Important CORS
+app.use(cors({origin: "http://localhost:5173", credentials: true}));
 
 // Middleware
 app.use(express.json());

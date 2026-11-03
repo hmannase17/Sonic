@@ -1,16 +1,16 @@
 import express from 'express';
 const router = express.Router();
 
-router.get("/login" , (req, res) => {
-    res.send("<h1>LOGIN</h1>");
-})
+import {validateLogin, validateSignUp} from '../validators/auth.validator.js';
+// import {authenticateUser } from '../middlewares/auth.middleware.js';
+import {login, signup} from '../controllers/auth.controller.js';
+// import {login, signup, logout, getCurrentUser} from '../controllers/auth.controller.js';
 
-router.get("/signup" , (req, res) => {
-    res.send("<h1>SIGNUP</h1>");
-})
+router.post('/login', validateLogin, login);
+router.post('/signup', validateSignUp, signup);
 
-router.get("/logout" , (req, res) => {
-    res.send("<h1>LOGOUT</h1>");
-})
+// Protected routes
+// router.post('/logout', authenticateUser, logout);
+// router.get('/me', authenticateUser, getCurrentUser);
 
 export default router;

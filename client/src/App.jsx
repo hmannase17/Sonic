@@ -15,22 +15,22 @@ import About from "./pages/about";
 import Privacy from "./pages/privacy";
 
 function App() {
-  const [user, setUser] = useState(null);
+  const [globalUser, setGlobalUser] = useState(null);
   const [isAuthLoading, setIsAuthLoading] = useState(false);
   const [isNotificationOn, setIsNotificationOn] = useState(false);
   const [isFriendOn, setIsFriendOn] = useState(false);
 
-  const isLoggedIn = user !== null;
+  const isLoggedIn = globalUser !== null;
 
   return (
     <BrowserRouter>
       <Routes>
-        <Route element={<Login setUser={setUser} />} path="/login" />
+        <Route element={<Login setGlobalUser={setGlobalUser} />} path="/login" />
 
         {/* Created a Protected Route */}
         <Route element={<ProtectedRoutes isLoggedIn={isLoggedIn} isAuthLoading={isAuthLoading}/>}>  
 
-          <Route path="/" element={<Home isLoggedIn={isLoggedIn} 
+          <Route path="/home" element={<Home isLoggedIn={isLoggedIn} 
                                           isNotificationOn={isNotificationOn} 
                                           setIsNotificationOn={setIsNotificationOn}
                                           isFriendOn={isFriendOn}

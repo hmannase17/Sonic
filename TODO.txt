@@ -33,3 +33,8 @@ Update room details in the user as well, user can be in atmost one room
 later, add a stream option as well and use music libraries for it
 
 Later check for JWT and derive userID from there
+check validator or controller as well after JWT implementation
+
+create room css is not fixed as join room
+
+add user to the array temporarily
