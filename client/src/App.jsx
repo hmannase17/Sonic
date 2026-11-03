@@ -9,53 +9,63 @@ import Login from "./pages/login";
 import Room from "./pages/room";
 import Home from "./pages/home";
 
+import ProtectedRoutes from "./utils/ProtectedRoutes";
+
 import About from "./pages/about";
 import Privacy from "./pages/privacy";
 
 function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [user, setUser] = useState(null);
+  const [isAuthLoading, setIsAuthLoading] = useState(false);
   const [isNotificationOn, setIsNotificationOn] = useState(false);
   const [isFriendOn, setIsFriendOn] = useState(false);
+
+  const isLoggedIn = user !== null;
 
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Home isLoggedIn={isLoggedIn} 
-                                        isNotificationOn={isNotificationOn} 
-                                        setIsNotificationOn={setIsNotificationOn}
-                                        isFriendOn={isFriendOn}
-                                        setIsFriendOn={setIsFriendOn}
-                                        />} />
+        <Route element={<Login setUser={setUser} />} path="/login" />
 
-        <Route path="/create-room" element={<CreateRoom isLoggedIn={isLoggedIn} 
-                                                        isNotificationOn={isNotificationOn} 
-                                                        setIsNotificationOn={setIsNotificationOn}
-                                                        isFriendOn={isFriendOn}
-                                                        setIsFriendOn={setIsFriendOn}
-                                                        />} />
-        <Route path="/join-room" element={<JoinRoom isLoggedIn={isLoggedIn} 
-                                                        isNotificationOn={isNotificationOn} 
-                                                        setIsNotificationOn={setIsNotificationOn}
-                                                        isFriendOn={isFriendOn}
-                                                        setIsFriendOn={setIsFriendOn}
-                                                        />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/room" element={<Room isLoggedIn={isLoggedIn} 
-                                            isNotificationOn={isNotificationOn} 
-                                            setIsNotificationOn={setIsNotificationOn}
-                                            isFriendOn={isFriendOn}
-                                            setIsFriendOn={setIsFriendOn}
-                                            />} />
-        <Route path="/room/:id" element={<Room isLoggedIn={isLoggedIn} 
-                                               isNotificationOn={isNotificationOn} 
-                                               setIsNotificationOn={setIsNotificationOn}
-                                               isFriendOn={isFriendOn}
-                                               setIsFriendOn={setIsFriendOn}
-                                               />} />
+        {/* Created a Protected Route */}
+        <Route element={<ProtectedRoutes isLoggedIn={isLoggedIn} isAuthLoading={isAuthLoading}/>}>  
 
-        <Route path="/about" element={<About />} />
-        <Route path="/privacy" element={<Privacy />} />
+          <Route path="/" element={<Home isLoggedIn={isLoggedIn} 
+                                          isNotificationOn={isNotificationOn} 
+                                          setIsNotificationOn={setIsNotificationOn}
+                                          isFriendOn={isFriendOn}
+                                          setIsFriendOn={setIsFriendOn}
+                                          />} />
+
+          <Route path="/create-room" element={<CreateRoom isLoggedIn={isLoggedIn} 
+                                                          isNotificationOn={isNotificationOn} 
+                                                          setIsNotificationOn={setIsNotificationOn}
+                                                          isFriendOn={isFriendOn}
+                                                          setIsFriendOn={setIsFriendOn}
+                                                          />} />
+          <Route path="/join-room" element={<JoinRoom isLoggedIn={isLoggedIn} 
+                                                          isNotificationOn={isNotificationOn} 
+                                                          setIsNotificationOn={setIsNotificationOn}
+                                                          isFriendOn={isFriendOn}
+                                                          setIsFriendOn={setIsFriendOn}
+                                                          />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/room" element={<Room isLoggedIn={isLoggedIn} 
+                                              isNotificationOn={isNotificationOn} 
+                                              setIsNotificationOn={setIsNotificationOn}
+                                              isFriendOn={isFriendOn}
+                                              setIsFriendOn={setIsFriendOn}
+                                              />} />
+          <Route path="/room/:id" element={<Room isLoggedIn={isLoggedIn} 
+                                                isNotificationOn={isNotificationOn} 
+                                                setIsNotificationOn={setIsNotificationOn}
+                                                isFriendOn={isFriendOn}
+                                                setIsFriendOn={setIsFriendOn}
+                                                />} />
+
+          <Route path="/about" element={<About />} />
+          <Route path="/privacy" element={<Privacy />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   );

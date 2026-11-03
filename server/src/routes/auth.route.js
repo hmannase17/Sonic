@@ -1,5 +1,4 @@
-const express = require('express');
-
+import express from 'express';
 const router = express.Router();
 
 router.get("/login" , (req, res) => {
@@ -14,4 +13,4 @@ router.get("/logout" , (req, res) => {
     res.send("<h1>LOGOUT</h1>");
 })
 
-module.exports = router;
+export default router;

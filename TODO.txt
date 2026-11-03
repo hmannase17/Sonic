@@ -18,3 +18,18 @@ fix the functionalities of notification and friends
 Add a little Animation like tunes flowing randomly in the box
 Random Image in create/join room page
 Check for existing rooms and create rooms if not already present and then redirect to room/:id
+
+add database and remove the dummy data later
+
+Done 2 routes out of 6 for now
+// Also add what will happen once the user has joined the room, add another middleware or controller in that
+
+remove inactive users automatically from the rooms every hour or any interval
+or better could be when the user tries to access the same page calculate the time, current or last activity
+, if it is greater than the interval -> ask the user to enter password again else make it enter normally
+
+Update room details in the user as well, user can be in atmost one room
+
+later, add a stream option as well and use music libraries for it
+
+Later check for JWT and derive userID from there

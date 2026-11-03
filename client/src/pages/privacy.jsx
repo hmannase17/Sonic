@@ -1,7 +1,3 @@
-// =========================================================
-// Privacy.jsx
-// =========================================================
-
 import InfoPage from "../components/infoPage";
 
 export default function Privacy() {
