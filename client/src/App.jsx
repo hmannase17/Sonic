@@ -16,7 +16,6 @@ import Privacy from "./pages/privacy";
 
 function App() {
   const [globalUser, setGlobalUser] = useState(null);
-  const [isAuthLoading, setIsAuthLoading] = useState(false);
   const [isNotificationOn, setIsNotificationOn] = useState(false);
   const [isFriendOn, setIsFriendOn] = useState(false);
 
@@ -26,9 +25,10 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<Login setGlobalUser={setGlobalUser} />} path="/login" />
+        <Route path="/" element={<Login setGlobalUser={setGlobalUser} />} />
 
         {/* Created a Protected Route */}
-        <Route element={<ProtectedRoutes isLoggedIn={isLoggedIn} isAuthLoading={isAuthLoading}/>}>  
+        <Route element={<ProtectedRoutes isLoggedIn={isLoggedIn} />}>  
 
           <Route path="/home" element={<Home isLoggedIn={isLoggedIn} 
                                           isNotificationOn={isNotificationOn} 
@@ -49,7 +49,14 @@ function App() {
                                                           isFriendOn={isFriendOn}
                                                           setIsFriendOn={setIsFriendOn}
                                                           />} />
-          <Route path="/profile" element={<Profile />} />
+          <Route path="/profile" element={<Profile 
+                                            globalUser={globalUser}
+                                            isLoggedIn={isLoggedIn}
+                                            isNotificationOn={isNotificationOn}
+                                            setIsNotificationOn={setIsNotificationOn}
+                                            isFriendOn={isFriendOn}
+                                            setIsFriendOn={setIsFriendOn}
+                                            />} />
           <Route path="/room" element={<Room isLoggedIn={isLoggedIn} 
                                               isNotificationOn={isNotificationOn} 
                                               setIsNotificationOn={setIsNotificationOn}

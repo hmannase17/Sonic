@@ -1,31 +1,32 @@
+import bcrypt from 'bcryptjs';
+
+// Temporary in-memory user store
+// Seed passwords are properly hashed so bcrypt.compareSync works
 export const users = [
     {
         username: "Rudra",
         email: "rudra@example.com",
-        password: "hashed_password_1",
+        password: bcrypt.hashSync("Rudra@123", 10),
         avatar: null,
         bio: "Music enthusiast",
-        isVerified: false,
         createdAt: new Date(),
         updatedAt: new Date()
     },
     {
         username: "Alex",
         email: "alex@example.com",
-        password: "hashed_password_2",
+        password: bcrypt.hashSync("Alex@123", 10),
         avatar: null,
         bio: "",
-        isVerified: true,
         createdAt: new Date(),
         updatedAt: new Date()
     },
-    {
+    {   
         username: "sonicuser",
         email: "sonicuser@example.com",
-        password: "Sonic@123",
+        password: bcrypt.hashSync("Sonic@123", 10),
         avatar: null,
         bio: "Love discovering music",
-        isVerified: false,
         createdAt: new Date(),
         updatedAt: new Date()
     }

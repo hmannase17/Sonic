@@ -29,8 +29,8 @@ export default function Login({setGlobalUser}){  // global user
 
         <div className='center-div'>
             <div className='left-div'>
-                <div className="create-room-grid">
-                    <div className="create-room-showcase">
+                <div className="login-showcase-wrap">
+                    <div className="login-showcase">
                         <div className="showcase-card">
                             <div className="showcase-img-container">
                                 <img src="/img/logo.png" alt="Sonic Logo"></img>    
@@ -154,32 +154,31 @@ function LoginForm({ username, setUsername, setGlobalUser, password, setPassword
         e.preventDefault();
 
         try{
+            // Determine if input looks like an email or username
+            const isEmail = username.includes("@");
+            const body = isEmail
+                ? { email: username, password }
+                : { username, password };
+
             const response = await fetch(`${API_URL}/api/auth/login`, 
                 {
                     method: "post",
-                    headers: {
-                            'Content-Type': 'application/json'
-                        },
-                    body: JSON.stringify({
-                        username,
-                        email: username,   // send both as same
-                        password
-                    })
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
                 }
             );
     
             const data = await response.json();
     
-            if (!response.ok) {  // fails
+            if (!response.ok) {
                 setMessage(data.message);
                 return;
             }
     
-            // navigate to the room page, and update the user details as well
-            setGlobalUser(data.user);  // set the object
-    
+            setGlobalUser(data.user);
             navigate("/home");
-        } catch(error){
+        } catch (error) {
+            console.error(error);
             setMessage("Unable to connect to the server. Please try again.");
             return;
         }
@@ -286,6 +285,7 @@ function SignUpForm({username, setUsername, setGlobalUser, email, setEmail, pass
             navigate("/home");
 
         } catch (error) {
+            console.error(error);
             setMessage("Unable to connect to the server. Please try again.");
         }              
     }

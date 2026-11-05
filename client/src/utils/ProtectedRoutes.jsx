@@ -1,6 +1,6 @@
 import {Outlet, Navigate} from 'react-router-dom';
 
-function ProtectedRoutes({isLoggedIn, isAuthLoading}){
+function ProtectedRoutes({isLoggedIn}){
     // if(!isAuthLoading){
 
     //     return <>

@@ -1,6 +1,9 @@
 import { users } from '../DB/users.js';
+import { sendWelcomeEmail } from '../emails/email.handler.js';
+import { generateToken } from '../lib/utils.js';
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
+
+import { ENV } from '../lib/env.js';
 
 export const login = (req, res) => {
     const { username, email, password } = req.body;  // both contains same value
@@ -41,7 +44,7 @@ export const login = (req, res) => {
     });
 };
 
-export const signup = (req, res) => {
+export const signup = async (req, res) => {
     const { username, email, password } = req.body;  // both contains same value
 
     const user = users.find(elem =>
@@ -70,11 +73,17 @@ export const signup = (req, res) => {
     };
     users.push(newUser);
 
+    // Generate JWT and Set cookie
+    const token = generateToken(newUser.username, res);
 
-    // Generate JWT
-
-    // Set cookie
-
+    // Send a Welcome Email to the user, undo this when in production
+    // try {
+    //     console.log("I am here first");
+    //     await sendWelcomeEmail(newUser.email, newUser.username, ENV.CLIENT_URL)
+    // } catch(error){
+    //     console.log("I am here");
+    //     console.log(error);
+    // }
     
     return res.status(201).json({
         success: true,

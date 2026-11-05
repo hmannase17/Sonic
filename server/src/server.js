@@ -1,12 +1,11 @@
 import express from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
+import { ENV } from './lib/env.js';
 
 import authRoutes from './routes/auth.route.js';
 import roomRoutes from './routes/room.route.js';
 
 const app = express();
-dotenv.config();  // loads env file
 
 // Important CORS
 app.use(cors({origin: "http://localhost:5173", credentials: true}));
@@ -14,7 +13,7 @@ app.use(cors({origin: "http://localhost:5173", credentials: true}));
 // Middleware
 app.use(express.json());
 
-const PORT = process.env.PORT || 3000 ;
+const PORT = ENV.PORT || 3000 ;
 
 app.listen(PORT, (req, res) => {
     console.log("hey, thanks for joining TWIN");

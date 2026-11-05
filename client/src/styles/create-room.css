@@ -62,7 +62,8 @@
   flex-direction: column;
 }
 
-.showcase-card {
+/* Scoped showcase card — does not stretch to full grid height */
+.create-room-showcase .showcase-card {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
@@ -75,11 +76,11 @@
   transition: border-color var(--transition-normal);
 }
 
-.showcase-card:hover {
+.create-room-showcase .showcase-card:hover {
   border-color: var(--color-accent-soft);
 }
 
-.showcase-img-container {
+.create-room-showcase .showcase-img-container {
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
@@ -89,18 +90,18 @@
   border: 1px solid var(--color-border);
 }
 
-.showcase-img {
+.create-room-showcase .showcase-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform var(--transition-normal);
 }
 
-.showcase-card:hover .showcase-img {
+.create-room-showcase .showcase-card:hover .showcase-img {
   transform: scale(1.03);
 }
 
-.showcase-badge {
+.create-room-showcase .showcase-badge {
   position: absolute;
   top: var(--space-3);
   right: var(--space-3);
@@ -138,21 +139,21 @@
   }
 }
 
-.showcase-details {
+.create-room-showcase .showcase-details {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   flex: 1;
 }
 
-.showcase-header {
+.create-room-showcase .showcase-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
 }
 
-.showcase-type-tag {
+.create-room-showcase .showcase-type-tag {
   display: inline-block;
   padding: var(--space-1) var(--space-3);
   background-color: var(--color-accent-soft);
@@ -164,12 +165,12 @@
   letter-spacing: 0.5px;
 }
 
-.showcase-listeners-tag {
+.create-room-showcase .showcase-listeners-tag {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
 
-.showcase-title {
+.create-room-showcase .showcase-title {
   font-family: var(--font-primary);
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-semibold);
@@ -177,7 +178,7 @@
   word-break: break-word;
 }
 
-.showcase-desc {
+.create-room-showcase .showcase-desc {
   font-family: var(--font-special);
   font-size: var(--font-size-sm);
   font-style: italic;
@@ -186,7 +187,7 @@
 }
 
 /* Soundwave visualizer */
-.showcase-sync-indicator {
+.create-room-showcase .showcase-sync-indicator {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -700,19 +701,19 @@
     margin: 0 auto;
   }
 
-  .showcase-card {
+  .create-room-showcase .showcase-card {
     flex-direction: row;
     align-items: center;
   }
 
-  .showcase-img-container {
+  .create-room-showcase .showcase-img-container {
     width: 140px;
     height: 140px;
     aspect-ratio: auto;
     flex-shrink: 0;
   }
 
-  .showcase-badge {
+  .create-room-showcase .showcase-badge {
     display: none;
   }
 
@@ -737,12 +738,12 @@
     display: none;
   }
 
-  .showcase-card {
+  .create-room-showcase .showcase-card {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .showcase-img-container {
+  .create-room-showcase .showcase-img-container {
     width: 100%;
     height: auto;
     aspect-ratio: 16 / 9;

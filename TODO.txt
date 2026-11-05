@@ -38,3 +38,5 @@ check validator or controller as well after JWT implementation
 create room css is not fixed as join room
 
 add user to the array temporarily
+
+enable email sending
