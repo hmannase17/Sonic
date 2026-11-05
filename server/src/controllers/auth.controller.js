@@ -2,10 +2,9 @@ import { users } from '../DB/users.js';
 import { sendWelcomeEmail } from '../emails/email.handler.js';
 import { generateToken } from '../lib/utils.js';
 import bcrypt from 'bcryptjs';
-
 import { ENV } from '../lib/env.js';
 
-export const login = (req, res) => {
+export const login = async (req, res) => {
     const { username, email, password } = req.body;  // both contains same value
 
     const identifier = username || email;
@@ -20,7 +19,7 @@ export const login = (req, res) => {
         })
     }
     
-    const isMatch = bcrypt.compareSync(password, user.password);  // make this async later
+    const isMatch = bcrypt.compare(password, user.password);  // make this async later
     
     if(!isMatch){
         return res.status(401).json({
@@ -29,10 +28,8 @@ export const login = (req, res) => {
         })    
     }
 
-    // Generate JWT
-
-    // Set cookie
-
+    // Generate JWT and Set cookie
+    const token = generateToken(user.username, res);
     
     return res.status(200).json({
         success: true,
@@ -93,4 +90,32 @@ export const signup = async (req, res) => {
             email: newUser.email
         }
     });
+};
+
+export const logout = (req, res) => {
+    res.cookie("jwt", "" , {maxAge: 0});
+    
+    res.status(200).json({
+        success: true,
+        message: "User logged out successfully"
+    });
+};
+
+export const getCurrentUser = (req, res) => {
+    const user = res.user;
+
+    if(!user) return res.status(400).json({
+        success: false,
+        message: "User information not found"
+    });
+
+    res.status(200).json({
+        success: true,
+        message: "User information is given in user object",
+        user: user
+    });
+};
+
+export const updateProfile = (req, res) => {
+
 };

@@ -39,4 +39,8 @@ create room css is not fixed as join room
 
 add user to the array temporarily
 
-enable email sending
+enable email sending while in production
+
+add try catch error in each async and other functions
+
+Add updateProfile also, later
