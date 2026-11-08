@@ -121,101 +121,61 @@ export const validateDeleteRoom = (req, res, next) => {
 };
 
 export const validateUpdateRoom = (req, res, next) => {
-    const {
-        roomId,
-        description,
-        isPrivate,
-        password,
-        maxParticipants
-    } = req.body;
+    const allowedFields = ["description","isPrivate","password","maxParticipants"];
+    const body = req.body;
 
-    if (!roomId || typeof roomId !== 'string') {
+    // Check for empty request body
+    if (!body || Object.keys(body).length === 0) {
         return res.status(400).json({
             success: false,
-            message: 'Valid room ID is required'
+            code: "EMPTY_UPDATE",
+            message: "Provide at least one field to update"
         });
     }
 
-    const allowedFields = [
-        'roomId',
-        'description',
-        'isPrivate',
-        'password',
-        'maxParticipants'
-    ];
-
-    const suppliedFields = Object.keys(req.body);
-
-    if (suppliedFields.length === 0) {
-        return res.status(400).json({
-            success: false,
-            message: 'At least one field is required for update'
-        });
-    }
-
-    const invalidFields = suppliedFields.filter(
-        field => !allowedFields.includes(field)
-    );
-
+    // Reject unknown fields
+    const invalidFields = Object.keys(body).filter(field => !allowedFields.includes(field));
     if (invalidFields.length > 0) {
         return res.status(400).json({
             success: false,
-            message: 'Invalid fields supplied',
-            invalidFields
+            code: "INVALID_FIELDS",
+            message: `These fields cannot be updated: ${invalidFields.join(", ")}`
         });
     }
 
-    if (
-        roomId !== undefined &&
-        (typeof roomId !== 'string' || !roomId.trim())
-    ) {
+    const { description, isPrivate, password, maxParticipants } = body;
+
+    if (description !== undefined && (typeof description !== "string" || description.length > 200)) {
         return res.status(400).json({
             success: false,
-            message: 'Room roomId must be a non-empty string'
+            code: "INVALID_DESCRIPTION",
+            message: "Description must be a string with at most 200 characters"
         });
     }
 
-    if (
-        description !== undefined &&
-        typeof description !== 'string'
-    ) {
+    if (isPrivate !== undefined && typeof isPrivate !== "boolean") {
         return res.status(400).json({
             success: false,
-            message: 'Description must be a string'
+            code: "INVALID_PRIVACY",
+            message: "isPrivate must be a boolean"
         });
     }
 
-    if (
-        isPrivate !== undefined &&
-        typeof isPrivate !== 'boolean'
-    ) {
+    if (password !== undefined && (typeof password !== "string" || password.trim().length === 0 || password.length > 100)) {
         return res.status(400).json({
             success: false,
-            message: 'isPrivate must be a boolean'
+            code: "INVALID_PASSWORD",
+            message: "Password must be a non-empty string of at most 100 characters"
         });
     }
 
-    if (
-        password !== undefined &&
-        typeof password !== 'string'
-    ) {
+    if (maxParticipants !== undefined && (!Number.isInteger(maxParticipants) || maxParticipants < 1 || maxParticipants > 50)) {
         return res.status(400).json({
             success: false,
-            message: 'Password must be a string'
-        });
-    }
-
-    if (
-        maxParticipants !== undefined &&
-        (!Number.isInteger(maxParticipants) || maxParticipants <= 0)
-    ) {
-        return res.status(400).json({
-            success: false,
-            message: 'maxParticipants must be a positive integer'
+            code: "INVALID_PARTICIPANT_LIMIT",
+            message: "maxParticipants must be an integer between 1 and 50"
         });
     }
 
     next();
 };
-
-

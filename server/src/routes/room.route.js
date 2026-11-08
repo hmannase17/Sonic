@@ -7,7 +7,7 @@ import {
     validateGetRoom,
     validateLeaveRoom,
     validateDeleteRoom,
-    // validateUpdateRoom
+    validateUpdateRoom
 } from '../validators/room.validator.js';
 
 import {
@@ -17,7 +17,7 @@ import {
     getRoom,
     leaveRoom,
     deleteRoom,
-    // updateRoom
+    updateRoom
 } from '../controllers/room.controller.js';
 
 const router = express.Router();
@@ -30,6 +30,6 @@ router.post('/:roomId/join', validateJoinRoom, joinRoom);
 router.get('/:roomId', validateGetRoom, getRoom);
 router.post('/:roomId/leave', validateLeaveRoom, leaveRoom);
 router.delete('/:roomId/delete', validateDeleteRoom, deleteRoom);
-// router.patch('/:roomId/update', validateUpdateRoom, updateRoom);
+router.patch('/:roomId/update', validateUpdateRoom, updateRoom);
 
 export default router;

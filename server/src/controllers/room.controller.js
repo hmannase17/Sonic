@@ -349,6 +349,94 @@ export const deleteRoom = (req, res) => {
 
 // ---------------------- Update Room ----------------
 
-export const updateRoom = (req, res) => {
+export const updateRoom = async (req, res) => {
+    const roomId = req.params.roomId.trim().replace(/\s+/g, '');
+    const username = req.user.username;
+
+    const roomIdx = rooms.findIndex(room => room.roomId === roomId);
+    if (roomIdx === -1) {
+        return res.status(404).json({
+            success: false,
+            code: "ROOM_NOT_FOUND",
+            message: "Room does not exist"
+        });
+    }
+
+    // temporary array for now
+    const room = rooms[roomIdx];
+
+    if (room.hostUsername !== username) {
+        return res.status(403).json({
+            success: false,
+            code: "HOST_ACCESS_REQUIRED",
+            message: "Only the host can update this room"
+        });
+    }
+
+    const { description, isPrivate, password, maxParticipants} = req.body;
+
+    if (maxParticipants !== undefined && maxParticipants < room.participants.length) {
+        return res.status(400).json({
+            success: false,
+            code: "INVALID_PARTICIPANT_LIMIT",
+            message: "Maximum participants cannot be less than current participants"
+        });
+    }
+
+    let updatedPassword = room.password;
+
+    if (isPrivate !== undefined) {
+        if (isPrivate === false) updatedPassword = null;
+        else if (isPrivate === true && !room.isPrivate) {
+            if (!password || !password.trim()) {
+                return res.status(400).json({
+                    success: false,
+                    code: "PASSWORD_REQUIRED",
+                    message: "Password is required for private rooms"
+                });
+            }
+            updatedPassword = await bcrypt.hash(password, 10);
+        }
+
+        else if (isPrivate === true && room.isPrivate && password !== undefined) {
+            if (!password.trim()) {
+                return res.status(400).json({
+                    success: false,
+                    code: "INVALID_PASSWORD",
+                    message: "Password cannot be empty"
+                });
+            }
+            updatedPassword = await bcrypt.hash(password, 10);
+        }
+    }
+
+    if (description !== undefined) room.description = description;
+    if (isPrivate !== undefined) {
+        room.isPrivate = isPrivate;
+        room.password = updatedPassword;
+    }
+    else if (password !== undefined && room.isPrivate) {
+        if (!password.trim()) {
+            return res.status(400).json({
+                success: false,
+                code: "INVALID_PASSWORD",
+                message: "Password cannot be empty"
+            });
+        }
+        room.password = await bcrypt.hash(password, 10);
+    }
+
+    if (maxParticipants !== undefined) room.maxParticipants = maxParticipants;
+
+    room.updatedAt = new Date();
+
+    // Remove password from response
+    const { password: _, ...roomResponse } = room;
     
+    return res.status(200).json({
+        success: true,
+        code: "ROOM_UPDATED",
+        message: "Room updated successfully",
+        room: roomResponse
+    });
 };
