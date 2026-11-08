@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "../components/header";
 import Footer from "../components/footer";
@@ -7,45 +7,13 @@ import Container from "../components/container";
 
 import "../styles/join-room.css";
 
-const MOCK_PUBLIC_ROOMS = [
-  {
-    id: "LOFI-90",
-    name: "Lo-Fi Beats to Relax / Study",
-    host: "alex_tunes",
-    currentSong: "Chillhop Daydreams • Kudasa",
-    genre: "Lo-Fi",
-    listeners: 8,
-    maxUsers: 20,
-  },
-  {
-    id: "SYNTH-42",
-    name: "Midnight Synthwave Drive",
-    host: "sarah_waves",
-    currentSong: "Nightcall • Kavinsky",
-    genre: "Synthwave",
-    listeners: 14,
-    maxUsers: 25,
-  },
-  {
-    id: "INDIE-17",
-    name: "Coffeehouse Acoustic Sessions",
-    host: "marcus_acoustic",
-    currentSong: "Banana Pancakes • Jack Johnson",
-    genre: "Acoustic",
-    listeners: 4,
-    maxUsers: 10,
-  },
-];
-
-export default function JoinRoom({
-  isLoggedIn,
-  isNotificationOn,
-  setIsNotificationOn,
-  isFriendOn,
-  setIsFriendOn,
-}) {
+export default function JoinRoom({ isLoggedIn, isNotificationOn, setIsNotificationOn, isFriendOn, setIsFriendOn,}) {
   const navigate = useNavigate();
   const isPanelOpen = isNotificationOn || isFriendOn;
+
+  const [publicRooms, setPublicRooms] = useState([]);  // for public lists
+  const [isLoadingRooms, setIsLoadingRooms] = useState(false);
+  const [publicRoomsError, setPublicRoomsError] = useState("");
 
   const [activeTab, setActiveTab] = useState("code"); // 'code' | 'browse'
   const [roomCode, setRoomCode] = useState("");
@@ -53,58 +21,94 @@ export default function JoinRoom({
   const [error, setError] = useState("");
   const [isJoining, setIsJoining] = useState(false);
 
+  useEffect(() => {
+    async function fetchPublicRooms() {
+      setIsLoadingRooms(true);
+
+      try {
+        const res = await fetch(`${import.meta.env.VITE_API_URL}/api/rooms/public`,{
+          credentials: "include",
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.message || "Could not fetch public rooms.");
+        }
+        setPublicRooms(data.rooms || []);
+      } 
+      catch (err) {
+        setPublicRoomsError(err.message);
+      } 
+      finally {
+        setIsLoadingRooms(false);
+      }
+    }
+    fetchPublicRooms();
+  }, []);
+
+  async function joinRoomRequest(roomId, roomPassword = "") {
+      setIsJoining(true);
+      setError("");
+
+      try {
+          const res = await fetch(`${import.meta.env.VITE_API_URL}/api/rooms/${encodeURIComponent(roomId)}/join`,
+              {
+                  method: "POST",
+                  headers: {
+                      "Content-Type": "application/json",
+                  },
+                  credentials: "include",
+                  body: JSON.stringify({
+                      password: roomPassword,
+                  }),
+              }
+          );
+
+          const data = await res.json();
+
+          if (!res.ok || !data.success) {
+              throw new Error(data.message || "Could not join room.");
+          }
+
+          navigate(`/room/${encodeURIComponent(roomId)}`);
+
+      } catch (err) {
+          setError(err.message || "Something went wrong.");
+      } finally {
+          setIsJoining(false);
+      }
+  }
+
   function handleCodeChange(e) {
-    const clean = e.target.value.replace(/#/g, "").toUpperCase();
+    const clean = e.target.value.replace(/#/g, "");
     setRoomCode(clean);
     if (error) setError("");
   }
 
-  function handleJoinByCode(e) {
-    e.preventDefault();
-    const cleanCode = roomCode.trim().replace(/#/g, "");
+  async function handleJoinByCode(e) {
+      e.preventDefault();
 
-    if (!cleanCode) {
-      setError("Please enter a room code.");
-      return;
-    }
+      const cleanCode = roomCode.trim().replace(/\s+/g, "");
 
-    if (cleanCode.length < 4) {
-      setError("Room code must be at least 4 characters.");
-      return;
-    }
+      if (!cleanCode) {
+          setError("Please enter a room code.");
+          return;
+      }
 
-    setIsJoining(true);
+      if (cleanCode.length < 4) {
+          setError("Room name must be at least 4 characters.");
+          return;
+      }
 
-    const roomSession = {
-      roomId: cleanCode,
-      roomName: `Room #${cleanCode}`,
-      roomType: password.trim() ? "private" : "public",
-      password: password.trim(),
-      isHost: false,
-      joinedAt: new Date().toISOString(),
-    };
-
-    localStorage.setItem("sonic_active_room", JSON.stringify(roomSession));
-    navigate(`/room/${cleanCode}`);
+      await joinRoomRequest(cleanCode, password.trim());
   }
 
-  function handleQuickJoin(room) {
-    const roomSession = {
-      roomId: room.id,
-      roomName: room.name,
-      roomType: "public",
-      isHost: false,
-      host: room.host,
-      currentSong: room.currentSong,
-      joinedAt: new Date().toISOString(),
-    };
-
-    localStorage.setItem("sonic_active_room", JSON.stringify(roomSession));
-    navigate(`/room/${room.id}`);
+  async function handleQuickJoin(room) {
+      await joinRoomRequest(room.roomId);
   }
 
   function handleCancel() {
-    navigate("/");
+    navigate("/home");
   }
 
   return (
@@ -228,7 +232,7 @@ export default function JoinRoom({
                           name="roomCode"
                           value={roomCode}
                           onChange={handleCodeChange}
-                          placeholder="e.g., SONIC-942"
+                          placeholder="e.g., Late Night Lo-Fi"
                           maxLength={30}
                           autoComplete="off"
                           className="room-code-input"
@@ -236,7 +240,7 @@ export default function JoinRoom({
                         />
                       </div>
                       <span className="form-helper-text">
-                        Ask the host for their 6-character Sonic room code.
+                          Enter the room name shared by the host.
                       </span>
                     </div>
 
@@ -284,35 +288,53 @@ export default function JoinRoom({
                     </p>
 
                     <div className="rooms-scroll-area">
-                      {MOCK_PUBLIC_ROOMS.map((room) => (
-                        <div key={room.id} className="public-room-item">
-                          <div className="room-item-info">
-                            <div className="room-item-top">
-                              <span className="room-genre-badge">{room.genre}</span>
-                              <span className="room-listeners-badge">
-                                👥 {room.listeners}/{room.maxUsers}
-                              </span>
-                            </div>
+                       {publicRoomsError ? (
+                          <p className="form-error-alert">{publicRoomsError}</p>)
+                            : isLoadingRooms ? ( <p>Loading public rooms...</p> ) 
+                            : publicRooms.length === 0 ? ( <p>No active public rooms available.</p>) 
+                            : (
+                          publicRooms.map((room) => (
+                              <div key={room.roomId} className="public-room-item">
 
-                            <h4 className="room-item-title">{room.name}</h4>
+                                  <div className="room-item-info">
+                                      <div className="room-item-top">
+                                          <span className="room-genre-badge">
+                                              Public
+                                          </span>
 
-                            <div className="room-item-meta">
-                              <span className="room-item-host">Host: @{room.host}</span>
-                              <span className="meta-separator">•</span>
-                              <span className="room-item-song">♫ {room.currentSong}</span>
-                            </div>
-                          </div>
+                                          <span className="room-listeners-badge">
+                                              👥 {room.currentParticipants}/{room.maxParticipants}
+                                          </span>
+                                      </div>
 
-                          <button
-                            type="button"
-                            className="btn-quick-join"
-                            onClick={() => handleQuickJoin(room)}
-                          >
-                            <span>Join</span>
-                            <span className="btn-icon-sm">➔</span>
-                          </button>
-                        </div>
-                      ))}
+                                      <h4 className="room-item-title">
+                                          {room.roomName || room.roomId}
+                                      </h4>
+
+                                      <div className="room-item-meta">
+                                          <span className="room-item-host">
+                                              Host: @{room.hostUsername}
+                                          </span>
+                                      </div>
+                                  </div>
+
+                                  <button
+                                      type="button"
+                                      className="btn-quick-join"
+                                      onClick={() => handleQuickJoin(room)}
+                                      disabled={
+                                          isJoining ||
+                                          room.currentParticipants >= room.maxParticipants
+                                      }
+                                  >
+                                      <span>Join</span>
+                                      <span className="btn-icon-sm">➔</span>
+                                  </button>
+
+                              </div>
+                          ))
+                      )}
+
                     </div>
 
                     <div className="form-actions browse-actions">

@@ -11,17 +11,17 @@ export const authenticateUser = async (req, res, next) => {
         })
 
         // Can add this IP / User or something to blacklist 
-        const decoded = jwt.verigy(token, ENV.JWT_SECRET);
+        const decoded = jwt.verify(token, ENV.JWT_SECRET);
         if(!decoded) return res.status(401).json({
             success: false,
             message: "Unauthorized - Invalid token"
         })
 
         const username = decoded.username;   // we generateed this during jwt.sign()
-        const user = null;
+        let user = null;
 
         // Check for user here
-        for(elem of users){
+        for(const elem of users){
             if(elem.username === username){
                 user = elem;
                 break;
@@ -34,7 +34,7 @@ export const authenticateUser = async (req, res, next) => {
         })
         
         // remove passwrod from user
-        const {passwrod, ...safeUser} = user;
+        const {password, ...safeUser} = user;
         
         req.user = safeUser;  // this will be used later in next function
         next();

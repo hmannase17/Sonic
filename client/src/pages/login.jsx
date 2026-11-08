@@ -163,6 +163,7 @@ function LoginForm({ username, setUsername, setGlobalUser, password, setPassword
             const response = await fetch(`${API_URL}/api/auth/login`, 
                 {
                     method: "post",
+                    credentials: "include",
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(body)
                 }
@@ -260,6 +261,7 @@ function SignUpForm({username, setUsername, setGlobalUser, email, setEmail, pass
             const response = await fetch(`${API_URL}/api/auth/signup`, 
                 {
                     method: "post",
+                    credentials: "include",
                     headers: {
                             'Content-Type': 'application/json'
                         },

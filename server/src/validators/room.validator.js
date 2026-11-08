@@ -1,5 +1,6 @@
 export const validateCreateRoom = (req, res, next) => {
-    const { roomId, description, hostId, isPrivate, password, maxParticipants} = req.body;
+    const { roomId, description, isPrivate, password, maxParticipants} = req.body;
+    const hostUsername = req.user?.username || req.body.hostUsername;
 
     if (!roomId || typeof roomId !== 'string' || !roomId.trim()) {
         return res.status(400).json({
@@ -8,7 +9,7 @@ export const validateCreateRoom = (req, res, next) => {
         });
     }
 
-    if (!hostId || typeof hostId !== 'string') {
+    if (!hostUsername || typeof hostUsername !== "string") {
         return res.status(400).json({
             success: false,
             message: 'Valid host ID is required'
@@ -29,14 +30,14 @@ export const validateCreateRoom = (req, res, next) => {
         });
     }
 
-    if (!Number.isInteger(maxParticipants) || maxParticipants <= 0) {
+    if (maxParticipants !== undefined && (!Number.isInteger(maxParticipants) || maxParticipants <= 0)) {
         return res.status(400).json({
             success: false,
             message: 'maxParticipants must be a positive integer'
         });
     }
 
-    if (typeof description !== 'string') {
+    if (description !== undefined && typeof description !== 'string') {
         return res.status(400).json({
             success: false,
             message: 'Description must be a string'
@@ -47,7 +48,9 @@ export const validateCreateRoom = (req, res, next) => {
 };
 
 export const validateJoinRoom = (req, res, next) => {
-    const { roomId, userId, password } = req.body;
+    const roomId = req.params.roomId || req.body.roomId;
+    const userId = req.user?.username || req.body.userId;
+    const { password } = req.body;
 
     if (!userId || typeof userId !== 'string' || !userId.trim()) {
         return res.status(400).json({
@@ -65,12 +68,12 @@ export const validateJoinRoom = (req, res, next) => {
         });
     }
 
-    // Validate password if provided
-    if (password !== undefined && (typeof password !== 'string' || !password.trim())) {
+    // Validate password if provided as a non-empty string
+    if (password !== undefined && password !== null && password !== '' && typeof password !== 'string') {
         return res.status(400).json({
             success: false,
             code: 'INVALID_PASSWORD',
-            message: 'Password must be a non-empty string'
+            message: 'Password must be a string'
         });
     }
 
@@ -91,28 +94,31 @@ export const validateGetRoom = (req, res, next) => {
     next();
 };
 
-// check later the following
 export const validateLeaveRoom = (req, res, next) => {
     const { roomId } = req.params;
-    const { userId } = req.body;
 
-    if (!roomId || typeof roomId !== 'string') {
+    if (!roomId || typeof roomId !== 'string' || !roomId.trim()) {
         return res.status(400).json({
             success: false,
             message: 'Valid room ID is required'
         });
     }
 
-    if (!userId || typeof userId !== 'string') {
+    next();
+};
+
+export const validateDeleteRoom = (req, res, next) => {
+    const { roomId } = req.params;
+    
+    if (!roomId || typeof roomId !== 'string' || !roomId.trim()) {
         return res.status(400).json({
             success: false,
-            message: 'Valid user ID is required'
+            message: 'Valid room ID is required'
         });
     }
 
     next();
 };
-
 
 export const validateUpdateRoom = (req, res, next) => {
     const {
@@ -213,15 +219,3 @@ export const validateUpdateRoom = (req, res, next) => {
 };
 
 
-export const validateDeleteRoom = (req, res, next) => {
-    const { roomId } = req.params;
-
-    if (!roomId || typeof roomId !== 'string') {
-        return res.status(400).json({
-            success: false,
-            message: 'Valid room ID is required'
-        });
-    }
-
-    next();
-};

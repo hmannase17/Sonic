@@ -44,3 +44,8 @@ enable email sending while in production
 add try catch error in each async and other functions
 
 Add updateProfile also, later
+
+add update Room route later
+
+test user only in one room
+

@@ -13,8 +13,8 @@ export const generateToken = (username, res) => {
     res.cookie("jwt", token, {
         maxAge: days*24*60*60*1000,   // in ms
         httpOnly: true,  // prevents cross-site XSS attacks
-        sameSite: "strict",  // saves from CSRF attacks
-        secure: ENV.NODE_ENV === "development" ? false : true,
+        sameSite: "lax",  // allows cookie across localhost ports
+        secure: ENV.NODE_ENV === "production",
     });
 
     return token;

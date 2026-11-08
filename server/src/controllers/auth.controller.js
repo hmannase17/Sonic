@@ -17,9 +17,8 @@ export const login = async (req, res) => {
             success: false,
             message: "Invalid username/email or password"
         })
-    }
-    
-    const isMatch = bcrypt.compare(password, user.password);  // make this async later
+    }  
+    const isMatch = await bcrypt.compare(password, user.password);
     
     if(!isMatch){
         return res.status(401).json({
@@ -55,7 +54,7 @@ export const signup = async (req, res) => {
         })
     }
 
-    const hashedPassword = bcrypt.hashSync(password, 10);  // make this async later
+    const hashedPassword = bcrypt.hash(password, 10);  
     
     // add in user array, temporary
     const newUser = {
@@ -93,7 +92,7 @@ export const signup = async (req, res) => {
 };
 
 export const logout = (req, res) => {
-    res.cookie("jwt", "" , {maxAge: 0});
+    res.cookie("jwt", "", { maxAge: 0 });
     
     res.status(200).json({
         success: true,
@@ -102,7 +101,7 @@ export const logout = (req, res) => {
 };
 
 export const getCurrentUser = (req, res) => {
-    const user = res.user;
+    const user = req.user;
 
     if(!user) return res.status(400).json({
         success: false,

@@ -15,20 +15,14 @@ function getVibeLabel(count) {
   return "Crowd Broadcast";
 }
 
-export default function CreateRoom({
-  isLoggedIn,
-  isNotificationOn,
-  setIsNotificationOn,
-  isFriendOn,
-  setIsFriendOn,
-}) {
+export default function CreateRoom({ isLoggedIn, isNotificationOn, setIsNotificationOn, isFriendOn, setIsFriendOn,}) {
   const navigate = useNavigate();
   const isPanelOpen = isNotificationOn || isFriendOn;
 
   const [formData, setFormData] = useState({
-    roomName: "",
+    roomId: "",
     roomType: "public",
-    maxUsers: "10",
+    maxUsers: 10,
     password: "",
     description: "",
   });
@@ -38,46 +32,66 @@ export default function CreateRoom({
 
   function handleChange(e) {
     const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setFormData((prev) => ({...prev, [name]: value}));
     if (error) setError("");
   }
 
   function handleTypeSelect(type) {
-    setFormData((prev) => ({
-      ...prev,
-      roomType: type,
-    }));
+    setFormData((prev) => ({...prev, roomType: type}));
   }
 
-  function handleSubmit(e) {
-    e.preventDefault();
+  async function handleSubmit(e) {
+      e.preventDefault();
 
-    if (!formData.roomName.trim()) {
-      setError("Please enter a room name.");
-      return;
-    }
+      if (!formData.roomId.trim()) {
+        setError("Please enter a room name.");
+        return;
+      }
+      if (formData.roomId.trim().length < 4) {
+        setError("Room name must be at least 4 characters.");
+        return;
+      }
+      if (formData.roomType === "private" && !formData.password.trim()) {
+        setError("Please set a password for your private room.");
+        return;
+      }
 
-    if (formData.roomType === "private" && !formData.password.trim()) {
-      setError("Please set a password for your private room.");
-      return;
-    }
+      setIsSubmitting(true);
+      setError("");
 
-    setIsSubmitting(true);
+      try {
+            const res = await fetch(`${import.meta.env.VITE_API_URL}/api/rooms`, {
+              method: "POST",
+              headers: {
+                  "Content-Type": "application/json",
+              },
+              credentials: "include",
+              body: JSON.stringify({
+                  roomId: formData.roomId.trim(),
+                  description: formData.description.trim(),
+                  isPrivate: formData.roomType === "private",
+                  password: formData.roomType === "private" ? formData.password : undefined,
+                  maxParticipants: Number(formData.maxUsers),
+              }),
+          });
 
-    const newRoom = {
-      ...formData,
-      roomId: Math.random().toString(36).substring(2, 8).toUpperCase(),
-      createdAt: new Date().toISOString(),
-      isHost: true,
-    };
+          const data = await res.json();
 
-    localStorage.setItem("sonic_active_room", JSON.stringify(newRoom));  // Temporary to keep the room name, will remove after connecting to the DB
+          if (!res.ok) {
+            throw new Error(data.message || "Could not create room.");
+          }
+          if (!data.room?.roomId) {
+            throw new Error("Invalid response from server.");
+          }
 
-    // Navigate to the room page
-    navigate(`/room/${newRoom.roomId}`);
+          navigate(`/room/${encodeURIComponent(data.room.roomId)}`);  // to remove spaces and all
+      } 
+      catch (err) {
+          setError(err.message || "Something went wrong.");
+      } 
+      finally {
+          setIsSubmitting(false);
+      }
   }
 
   function handleCancel() {navigate("/");}
@@ -125,7 +139,7 @@ export default function CreateRoom({
                   </div>
 
                   <h3 className="showcase-title">
-                    {formData.roomName.trim() ? formData.roomName : "Untitled Room"}
+                    {formData.roomId.trim() ? formData.roomId : "Untitled Room"}
                   </h3>
 
                   <p className="showcase-desc">
@@ -166,8 +180,8 @@ export default function CreateRoom({
                   <input
                     type="text"
                     id="room-name"
-                    name="roomName"
-                    value={formData.roomName}
+                    name="roomId"
+                    value={formData.roomId}
                     onChange={handleChange}
                     placeholder="e.g., Late Night Lo-Fi"
                     maxLength={30}
@@ -259,7 +273,7 @@ export default function CreateRoom({
                             type="button"
                             className={`slider-preset-btn ${Number(formData.maxUsers) === num ? "active" : ""}`}
                             onClick={() => {
-                              setFormData((prev) => ({ ...prev, maxUsers: String(num) }));
+                              setFormData((prev) => ({ ...prev, maxUsers: num }));
                             }}
                           >
                             {num}

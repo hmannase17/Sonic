@@ -1,5 +1,5 @@
 import "./App.css";
-import { useState } from "react";
+import { useState , useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import CreateRoom from "./pages/create-room";
@@ -18,8 +18,37 @@ function App() {
   const [globalUser, setGlobalUser] = useState(null);
   const [isNotificationOn, setIsNotificationOn] = useState(false);
   const [isFriendOn, setIsFriendOn] = useState(false);
+  const [authLoading, setAuthLoading] = useState(true);
 
   const isLoggedIn = globalUser !== null;
+
+  useEffect(() => {
+        async function checkAuth() {
+            try {
+                const API_URL = import.meta.env.VITE_API_URL;
+                const response = await fetch(`${API_URL}/api/auth/me`,{
+                  method: "GET",
+                  credentials: "include"  // for the browser to send authentication cookies
+                });
+
+                if (!response.ok) {
+                  setGlobalUser(null);
+                  return;
+                }
+
+                const data = await response.json();
+                setGlobalUser(data.user);
+
+            } catch (error) {
+                console.error("Session restoration failed:", error);
+                setGlobalUser(null);
+            } finally {
+                setAuthLoading(false);
+            }
+        }
+
+        checkAuth();
+    }, []);
 
   return (
     <BrowserRouter>
@@ -28,7 +57,7 @@ function App() {
         <Route path="/" element={<Login setGlobalUser={setGlobalUser} />} />
 
         {/* Created a Protected Route */}
-        <Route element={<ProtectedRoutes isLoggedIn={isLoggedIn} />}>  
+        <Route element={<ProtectedRoutes isLoggedIn={isLoggedIn} authLoading={authLoading} />}>  
 
           <Route path="/home" element={<Home isLoggedIn={isLoggedIn} 
                                           isNotificationOn={isNotificationOn} 

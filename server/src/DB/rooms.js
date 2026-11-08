@@ -2,7 +2,7 @@ export const rooms = [
                     {
                         roomId: "SONIC124",
                         description: "Hey, this is a description",
-                        hostId: "USER124",
+                        hostUsername: "USER124",
                         isPrivate: false,
                         password: null,
                         maxParticipants: 10,
@@ -10,7 +10,7 @@ export const rooms = [
                         
                         participants: [
                             {
-                                userId: "USER124",
+                                username: "USER124",
                                 joinedAt: new Date(),
                                 role: "host"
                             }
@@ -33,7 +33,7 @@ export const rooms = [
                     {
                         roomId: "SONIC123",
                         description: "Hey, this is a description",
-                        hostId: "USER123",
+                        hostUsername: "USER123",
                         isPrivate: false,
                         password: null,
                         maxParticipants: 10,
@@ -41,7 +41,7 @@ export const rooms = [
                         
                         participants: [
                             {
-                                userId: "USER123",
+                                username: "USER123",
                                 joinedAt: new Date(),
                                 role: "host"
                             }

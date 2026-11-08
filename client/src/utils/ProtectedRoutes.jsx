@@ -1,18 +1,11 @@
-import {Outlet, Navigate} from 'react-router-dom';
+import { Outlet, Navigate } from 'react-router-dom';
 
-function ProtectedRoutes({isLoggedIn}){
-    // if(!isAuthLoading){
+function ProtectedRoutes({ isLoggedIn, authLoading }) {
+    if (authLoading) {
+        return null; // Wait until session check completes before making routing decisions
+    }
 
-    //     return <>
-    //         <h1> you are being authenticated wait, include session check here later !!</h1>
-
-    //         {/* // fix this */}
-    //         {/* <Navigate to = '/login' /> */}
-    //     </>
-
-    // }
-
-    return isLoggedIn ? <Outlet /> : <Navigate to = '/login' />;
-};
+    return isLoggedIn ? <Outlet /> : <Navigate to='/login' replace />;
+}
 
 export default ProtectedRoutes;

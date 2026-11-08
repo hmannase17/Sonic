@@ -1,4 +1,3 @@
-
 const usernameRegex = /^[a-zA-Z0-9_]{3,20}$/;
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -75,4 +74,8 @@ export const validateSignUp = (req, res, next) => {
     }
 
     next();
+};
+
+export const validateLeaveRoom = (req, res, next) => {
+    
 };

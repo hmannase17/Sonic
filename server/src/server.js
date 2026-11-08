@@ -15,19 +15,19 @@ app.use(cors({origin: "http://localhost:5173", credentials: true}));
 app.use(express.json());
 app.use(cookieParser());
 
-const PORT = ENV.PORT || 3000 ;
-
-app.listen(PORT, (req, res) => {
-    console.log("hey, thanks for joining TWIN");
-})
-
 app.use('/api/auth', authRoutes);
-app.use('/api/room', roomRoutes);
+app.use('/api/rooms', roomRoutes);
 
 app.get("/" , (req, res) => {
     console.log("USER visited"); // fix this and continue
     // console.log(authRoutes); // fix this and continue
     res.send("<h1>Hello</h1>");
     
+})
+
+const PORT = ENV.PORT || 3000 ;
+
+app.listen(PORT, (req, res) => {
+    console.log("hey, thanks for joining TWIN");
 })
 
