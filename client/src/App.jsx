@@ -86,13 +86,15 @@ function App() {
                                             isFriendOn={isFriendOn}
                                             setIsFriendOn={setIsFriendOn}
                                             />} />
-          <Route path="/room" element={<Room isLoggedIn={isLoggedIn} 
+          <Route path="/room" element={<Room  globalUser={globalUser}
+                                              isLoggedIn={isLoggedIn} 
                                               isNotificationOn={isNotificationOn} 
                                               setIsNotificationOn={setIsNotificationOn}
                                               isFriendOn={isFriendOn}
                                               setIsFriendOn={setIsFriendOn}
                                               />} />
-          <Route path="/room/:id" element={<Room isLoggedIn={isLoggedIn} 
+          <Route path="/room/:roomId" element={<Room globalUser={globalUser}
+                                                isLoggedIn={isLoggedIn} 
                                                 isNotificationOn={isNotificationOn} 
                                                 setIsNotificationOn={setIsNotificationOn}
                                                 isFriendOn={isFriendOn}

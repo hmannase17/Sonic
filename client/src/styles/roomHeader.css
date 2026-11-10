@@ -1,0 +1,254 @@
+/* =========================================================
+   ROOM HEADER - MINIMAL, SLEEK GLASS EXPERIENCE
+   ========================================================= */
+
+.room-header {
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: linear-gradient(180deg, rgba(24, 25, 35, 0.75) 0%, rgba(16, 17, 24, 0.65) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+  box-sizing: border-box;
+  position: relative;
+  z-index: 50;
+}
+
+/* =========================================================
+   BRANDING: UNLINKED LOGO & BRAND NAME
+   ========================================================= */
+
+.room-header .header-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  flex-shrink: 0;
+  cursor: default;
+  user-select: none;
+}
+
+.room-header .header-logo {
+  width: 2.3rem;
+  height: 2.3rem;
+  object-fit: contain;
+  border-radius: 50%;
+  filter: drop-shadow(0 2px 8px rgba(139, 92, 246, 0.35));
+}
+
+.room-header .header-title {
+  font-family: var(--font-brand, "Gajraj One", sans-serif);
+  font-size: 1.55rem;
+  font-weight: 400;
+  letter-spacing: 2px;
+  background: linear-gradient(135deg, #ffffff 0%, #c084fc 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1;
+}
+
+/* =========================================================
+   ROOM INFORMATION
+   ========================================================= */
+
+.header-room-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.header-room-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-room-title h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.room-type {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(168, 85, 247, 0.14);
+  border: 1px solid rgba(168, 85, 247, 0.28);
+  color: #c084fc;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.room-description {
+  margin: 0;
+  color: #9ca3af;
+  font-size: 0.78rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.header-room-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #888894;
+  font-size: 0.74rem;
+}
+
+/* Bold Host Name */
+.header-host-name {
+  color: #f4f4f5;
+}
+
+.header-host-name strong {
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+}
+
+.header-listener-count {
+  color: #888894;
+}
+
+/* =========================================================
+   MINIMAL ICON BUTTONS THAT EXPAND ON HOVER
+   ========================================================= */
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.header-action-btn {
+  height: 32px;
+  width: 32px;
+  min-width: 32px;
+  border-radius: 16px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #d4d4d8;
+  font-family: var(--font-primary, sans-serif);
+  font-size: 0.78rem;
+  font-weight: 550;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.action-btn-icon {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* Label text is collapsed by default and smoothly reveals on hover */
+.action-btn-text {
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: max-width 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.2s ease,
+              margin 0.2s ease;
+  margin-left: 0;
+  letter-spacing: 0.02em;
+}
+
+/* Expand smoothly on hover / focus */
+.header-action-btn:hover,
+.header-action-btn:focus-visible {
+  width: auto;
+  min-width: 32px;
+  padding: 0 12px 0 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.header-action-btn:hover .action-btn-text,
+.header-action-btn:focus-visible .action-btn-text {
+  max-width: 100px;
+  opacity: 1;
+  margin-left: 4px;
+}
+
+/* Copied feedback state (stays expanded while active) */
+.header-action-btn.copied-btn {
+  width: auto;
+  padding: 0 12px 0 4px;
+  background: rgba(16, 185, 129, 0.18) !important;
+  border-color: rgba(16, 185, 129, 0.45) !important;
+  color: #34d399 !important;
+}
+
+.header-action-btn.copied-btn .action-btn-text {
+  max-width: 100px;
+  opacity: 1;
+  margin-left: 4px;
+}
+
+/* Settings button hover */
+.settings-btn:hover {
+  background: rgba(139, 92, 246, 0.18);
+  border-color: rgba(139, 92, 246, 0.45);
+  color: #c4b5fd;
+}
+
+/* Leave room button hover */
+.leave-room-btn:hover {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 768px) {
+  .room-header {
+    flex-wrap: wrap;
+    padding: 10px 16px;
+    gap: 12px;
+  }
+  .header-room-info {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .header-actions {
+    margin-left: auto;
+  }
+}

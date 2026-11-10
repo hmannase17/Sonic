@@ -1,7 +1,3 @@
-use cases
-user stories
-think how will you synch and many scenarios what will happen
-
 Add a notification thing and configure it's components
 Add a search in friends and mark as read in notification
 Do not make multiple DB calls whenever user clicks notification, make one time at user log in and when some other user invites him and also
@@ -13,7 +9,6 @@ Add button functionalities in the onClickHandlers
 Add message format like {friend} invites you in notifications
 Add message format like {friend} is active / inactive in friends
 fix the functionalities of notification and friends
-
 
 Add a little Animation like tunes flowing randomly in the box
 Random Image in create/join room page
@@ -49,3 +44,13 @@ add update Room route later
 
 test user only in one room
 
+closing tab must show disconnected log on browser
+
+update the actual room page design later, first make it work
+
+add themes and different musicPlayers option later, change the join / create room image randomly also
+
+the layout of the room is good, we can add lyrics later, if we want, but that's overkill for now
+keep v1 easy, simple and functional
+
+add a logging files in the system to track user activity, include IP as well to configure rate limiting
