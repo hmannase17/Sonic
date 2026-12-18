@@ -30,3 +30,9 @@ npm --prefix server start
 ```
 
 Express serves the built client, API, media, and Socket.IO from one origin. Open `http://localhost:3000` for a local smoke test. On a hosting service, build `client/dist` before starting the server, set `NODE_ENV=production` and `JWT_SECRET`, and use HTTPS. Use one Node instance with WebSocket support. The server reads `PORT` from the environment when the host supplies it.
+
+## Northflank demo
+
+The Docker build generates three original demo tracks. Production starts with an empty account and room store, so create an account to try the hosted app.
+
+Create one Combined Service using the root Dockerfile. Configure a public HTTP port on 3000 and set JWT_SECRET in the runtime environment. Use the generated HTTPS URL for CLIENT_URL.

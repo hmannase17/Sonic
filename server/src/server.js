@@ -41,7 +41,8 @@ app.use(express.json());
 app.use(cookieParser());
 
 // Static Audio Files
-app.use('/trackAudio', express.static(path.join(__dirname, 'DB/trackAudio')));
+const audioFolder = ENV.NODE_ENV === 'production' ? 'DB/demoTrackAudio' : 'DB/trackAudio';
+app.use('/trackAudio', express.static(path.join(__dirname, audioFolder)));
 
 // API Routes
 app.use('/api/auth', authRoutes);

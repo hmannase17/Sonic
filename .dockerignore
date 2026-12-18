@@ -1,0 +1,8 @@
+.git
+CHANGES.md
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+server/src/DB/trackAudio
+server/src/DB/demoTrackAudio

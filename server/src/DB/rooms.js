@@ -1,4 +1,6 @@
-export const rooms = [
+import { ENV } from '../lib/env.js';
+
+export const rooms = ENV.NODE_ENV === "production" ? [] : [
                     {
                         roomId: "SONIC124",
                         description: "Hey, this is a description",

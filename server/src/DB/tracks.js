@@ -1,3 +1,6 @@
+import { ENV } from '../lib/env.js';
+import { demoTracks } from './demoTracks.js';
+
 
 export const tracks = [
     {
@@ -178,4 +181,6 @@ export const tracks = [
     }
 ];
 
-export const availableTracks = tracks.filter((track) => track.audioUrl);
+export const availableTracks = ENV.NODE_ENV === "production"
+    ? demoTracks
+    : tracks.filter((track) => track.audioUrl);
