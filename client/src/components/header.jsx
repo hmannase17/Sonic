@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import '../styles/header.css'
 
-function Header({isLoggedIn, isNotificationOn, setIsNotificationOn, isFriendOn, setIsFriendOn}) {
+function Header({isLoggedIn}) {
   return (
     <header className="header">
       <Link to="/" className="header-brand">
@@ -14,12 +14,7 @@ function Header({isLoggedIn, isNotificationOn, setIsNotificationOn, isFriendOn, 
       </div>
 
       <div className="header-actions">
-        {isLoggedIn ? <FriendAndNotification  
-                        isNotificationOn={isNotificationOn}
-                        setIsNotificationOn={setIsNotificationOn}
-                        isFriendOn={isFriendOn}
-                        setIsFriendOn={setIsFriendOn}
-        /> : <LoginBtn />}
+        {!isLoggedIn && <LoginBtn />}
 
         <Link to={isLoggedIn ? "/profile" : "/"} className="profile-link">
           <div className="profile-icon">
@@ -36,25 +31,6 @@ function LoginBtn(){
         <Link to="/login" className="login-link btn">
             <button className="button">Login</button>
         </Link>
-    </>
-}
-
-function FriendAndNotification({ isNotificationOn, setIsNotificationOn, isFriendOn, setIsFriendOn }){
-    function onIsNotificationOnHandler(){
-        setIsFriendOn(false);
-        setIsNotificationOn((prev) => !prev);
-    }
-
-    function onIsFriendOnHandler(){
-        setIsNotificationOn(false);
-        setIsFriendOn((prev) => !prev);
-    }
-
-    return <>
-        <div className="header-user-actions">
-            <button className={`button ${isNotificationOn ? "active" : ""}`} onClick={onIsNotificationOnHandler}>Notifications</button>
-            <button className={`button ${isFriendOn ? "active" : ""}`} onClick={onIsFriendOnHandler}>Friends</button>
-        </div>
     </>
 }
 

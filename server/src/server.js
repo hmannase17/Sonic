@@ -1,33 +1,69 @@
 import express from 'express';
+import { createServer } from 'node:http';
+import { existsSync } from 'node:fs';
+import { Server } from 'socket.io';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { ENV } from './lib/env.js';
 
 import authRoutes from './routes/auth.route.js';
 import roomRoutes from './routes/room.route.js';
+import trackRoutes from './routes/track.route.js';
+import { setupRoomSockets } from './socket/socket.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+if (!ENV.JWT_SECRET) throw new Error("JWT_SECRET is required.");
 
 const app = express();
+const server = createServer(app);
+const clientOrigin = new URL(ENV.CLIENT_URL || 'http://localhost:5173').origin;
 
 // Important CORS
-app.use(cors({origin: "http://localhost:5173", credentials: true}));
+const corsOptions = { origin: clientOrigin, credentials: true };
+app.use(cors(corsOptions));
+
+const io = new Server(server, {
+    cors: corsOptions,
+    allowRequest: (req, next) => {
+        const origin = req.headers.origin;
+        const sameOrigin = origin === 'https://' + req.headers.host || origin === 'http://' + req.headers.host;
+        next(null, !origin || origin === clientOrigin || sameOrigin);
+    }
+});
+app.locals.publishRoom = setupRoomSockets(io);
 
 // Middleware
 app.use(express.json());
 app.use(cookieParser());
 
+// Static Audio Files
+app.use('/trackAudio', express.static(path.join(__dirname, 'DB/trackAudio')));
+
+// API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/rooms', roomRoutes);
+app.use('/api/tracks', trackRoutes);
 
-app.get("/" , (req, res) => {
-    console.log("USER visited"); // fix this and continue
-    // console.log(authRoutes); // fix this and continue
-    res.send("<h1>Hello</h1>");
-    
-})
+// Serve the built client and its room links from the same origin
+const clientDist = path.resolve(__dirname, '../../client/dist');
+const clientIndex = path.join(clientDist, 'index.html');
+if (existsSync(clientIndex)) {
+    app.use(express.static(clientDist));
+    app.get(/^\/(?!api(?:\/|$)|trackAudio(?:\/|$)|socket\.io(?:\/|$))/, (req, res) => {
+        res.sendFile(clientIndex);
+    });
+} else {
+    app.get('/', (req, res) => {
+        res.send('<h1>Sonic Music Server</h1>');
+    });
+}
 
-const PORT = ENV.PORT || 3000 ;
+const PORT = ENV.PORT || 3000;
 
-app.listen(PORT, (req, res) => {
-    console.log("hey, thanks for joining TWIN");
-})
-
+server.listen(PORT, () => {
+    console.log(`Sonic server running on port ${PORT}`);
+});

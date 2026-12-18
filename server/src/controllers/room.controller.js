@@ -1,6 +1,8 @@
 // temporary data
 import { rooms } from '../DB/rooms.js';
 import { users } from '../DB/users.js';
+import { availableTracks } from '../DB/tracks.js';
+import { removeRoomParticipant } from '../services/room.service.js';
 import bcrypt from 'bcryptjs';  // for password hashing
 
 // ---------------------- Create Room ----------------
@@ -16,6 +18,9 @@ export const createRoom = async (req, res) => {
         "maxParticipants" : req.body.maxParticipants ?? 20
     };
     
+    // Hash password if private
+    const hashedPassword = reqRoom.isPrivate && reqRoom.password ? await bcrypt.hash(reqRoom.password, 10) : null;
+
     // Check whether the room already exists
     const room = rooms.find(elem => elem.roomId === reqRoom.roomId);
     
@@ -27,9 +32,6 @@ export const createRoom = async (req, res) => {
             roomId: room.roomId
         });
     }
-    
-    // Hash password if private
-    const hashedPassword = reqRoom.isPrivate && reqRoom.password ? await bcrypt.hash(reqRoom.password, 10) : null;
     
     const newRoom = {
         ...reqRoom,
@@ -150,6 +152,14 @@ export const joinRoom = async (req, res) => {
         }
     }
     
+    // Check again in case membership changed while validating the password
+    if (!rooms.includes(room)) {
+        return res.status(404).json({ success: false, message: "Room does not exist." });
+    }
+    if (room.participants.some(user => user.username === reqRoom.username)) {
+        return res.status(200).json({ success: true, code: "USER_ALREADY_IN_ROOM", roomId: room.roomId });
+    }
+
     // check for participants size
     if(room.participants.length >= room.maxParticipants){
         return res.status(409).json({
@@ -179,6 +189,7 @@ export const joinRoom = async (req, res) => {
 
     req.user.currentRoomId = room.roomId;
     req.user.updatedAt = new Date();
+    req.app.locals.publishRoom?.(room.roomId);
 
     return res.status(200).json({
         success: true,
@@ -228,19 +239,7 @@ export const getRoom = (req, res) => {
 
 export const leaveRoom = (req, res) => {
     const roomId = req.params.roomId ? req.params.roomId.trim().replace(/\s+/g, '') : '';
-    const user = req.user;
-
-    // check whether room exists
-    let room = null;
-    let roomIdx = -1;
-
-    for (let i = 0; i<rooms.length; i++) {
-        if (rooms[i].roomId === roomId) {
-            room = rooms[i];
-            roomIdx = i;
-            break;
-        }
-    }
+    const room = rooms.find(room => room.roomId === roomId);
 
     if (!room) {
         return res.status(404).json({
@@ -248,49 +247,16 @@ export const leaveRoom = (req, res) => {
             message: "ROOM_DOES_NOT_EXISTS"
         });
     }
-    
-    const idx = room.participants.findIndex(participant => participant.username === user.username);
 
-    if (idx === -1) {
+    if (!removeRoomParticipant(room, req.user.username)) {
         return res.status(400).json({
             success: false,
             code: "USER_NOT_IN_ROOM",
             message: "USER_DOES_NOT_EXIST_IN_THIS_ROOM"
-        });    
-    }
-    
-    const isHost = (room.hostUsername === user.username) || (room.participants[idx].role === "host");
-
-    // update the user details in users array and in req.user
-    const userInDB = users.find(elem => elem.username === user.username);
-    if (userInDB) {
-        userInDB.currentRoomId = null;
-        userInDB.updatedAt = new Date();
+        });
     }
 
-    user.currentRoomId = null;
-    user.updatedAt = new Date();
-    
-    // remove user from room, handle if the user is host or not
-    if (room.participants.length === 1) {  
-        // only participant, remove room entirely
-        room.participants.splice(idx, 1); 
-        room.status = "inactive";
-        rooms.splice(roomIdx, 1);
-    } 
-    else if (isHost) {        
-        // reassign host to the next first member in array
-        const newHostIdx = idx === 0 ? 1 : 0;
-
-        room.participants[newHostIdx].role = "host";
-        room.hostUsername = room.participants[newHostIdx].username;
-
-        room.participants.splice(idx, 1);
-    } 
-    else {
-        room.participants.splice(idx, 1); 
-        room.updatedAt = new Date();
-    }
+    req.app.locals.publishRoom?.(roomId);
 
     return res.status(200).json({
         success: true,
@@ -340,6 +306,7 @@ export const deleteRoom = (req, res) => {
     // DELETE room
     const roomIdx = rooms.findIndex(elem => elem.roomId === roomId);
     rooms.splice(roomIdx, 1);
+    req.app.locals.publishRoom?.(roomId);
 
     return res.status(200).json({
         success: true,
@@ -430,6 +397,8 @@ export const updateRoom = async (req, res) => {
 
     room.updatedAt = new Date();
 
+    req.app.locals.publishRoom?.(roomId);
+
     // Remove password from response
     const { password: _, ...roomResponse } = room;
     
@@ -437,6 +406,68 @@ export const updateRoom = async (req, res) => {
         success: true,
         code: "ROOM_UPDATED",
         message: "Room updated successfully",
+        room: roomResponse
+    });
+};
+
+// ---------------------- Update Room Queue ----------------
+
+export const updateRoomQueue = (req, res) => {
+    const roomId = req.params.roomId ? req.params.roomId.trim().replace(/\s+/g, '') : '';
+    const username = req.user.username;
+
+    const room = rooms.find(r => r.roomId === roomId);
+    if (!room) {
+        return res.status(404).json({
+            success: false,
+            code: "ROOM_NOT_FOUND",
+            message: "Room does not exist"
+        });
+    }
+
+    const isMember = room.participants.some(p => p.username === username);
+    if (!isMember) {
+        return res.status(403).json({
+            success: false,
+            code: "ROOM_ACCESS_DENIED",
+            message: "You must be a member of this room to modify the queue"
+        });
+    }
+
+    if (!Array.isArray(room.queue)) {
+        room.queue = [];
+    }
+
+    const { queue, action, track, trackId } = req.body;
+    const findTrack = (id) => availableTracks.find(item => item.trackId === id);
+
+    if (Array.isArray(queue)) {
+        room.queue = [...new Set(queue.map(item => findTrack(item?.trackId || item?.id)).filter(Boolean))];
+    } else if (action === "add" && track) {
+        const selectedTrack = findTrack(track.trackId || track.id);
+        if (!selectedTrack) {
+            return res.status(400).json({ success: false, message: "Track is unavailable." });
+        }
+        if (!room.queue.some(item => (item.trackId || item.id) === selectedTrack.trackId)) {
+            room.queue.push(selectedTrack);
+        }
+    } else if (action === "remove") {
+        const targetId = trackId || (track && (track.trackId || track.id));
+        room.queue = room.queue.filter(item => (item.trackId || item.id) !== targetId);
+    } else if (action === "clear") {
+        room.queue = [];
+    }
+
+    room.updatedAt = new Date();
+    req.app.locals.publishRoom?.(roomId);
+
+    const { password: _, ...roomResponse } = room;
+
+    return res.status(200).json({
+        success: true,
+        code: "QUEUE_UPDATED",
+        message: "Room queue updated successfully",
+        queue: room.queue,
         room: roomResponse
     });
 };

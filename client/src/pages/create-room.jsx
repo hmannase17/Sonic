@@ -1,3 +1,4 @@
+import { API_URL } from "../utils/api";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "../components/header";
@@ -60,7 +61,7 @@ export default function CreateRoom({ isLoggedIn, isNotificationOn, setIsNotifica
       setError("");
 
       try {
-            const res = await fetch(`${import.meta.env.VITE_API_URL}/api/rooms`, {
+            const res = await fetch(`${API_URL}/api/rooms`, {
               method: "POST",
               headers: {
                   "Content-Type": "application/json",
@@ -94,7 +95,7 @@ export default function CreateRoom({ isLoggedIn, isNotificationOn, setIsNotifica
       }
   }
 
-  function handleCancel() {navigate("/");}
+  function handleCancel() {navigate("/home");}
 
   return (
     <div className="create-room-page">
@@ -145,7 +146,7 @@ export default function CreateRoom({ isLoggedIn, isNotificationOn, setIsNotifica
                   <p className="showcase-desc">
                     {formData.description.trim()
                       ? formData.description
-                      : "Music sounds better together. Set up your vibe and play in exact sync with everyone who joins."}
+                      : "Music sounds better together. Start a room and share it with your friends."}
                   </p>
 
                   <div className="showcase-sync-indicator">

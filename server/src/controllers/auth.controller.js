@@ -1,10 +1,9 @@
 import { users } from '../DB/users.js';
-import { sendWelcomeEmail } from '../emails/email.handler.js';
 import { generateToken } from '../lib/utils.js';
 import bcrypt from 'bcryptjs';
 import { ENV } from '../lib/env.js';
 
-export const login = async (req, res) => {
+export const login = async (req, res, next) => {
     const { username, email, password } = req.body;  // both contains same value
 
     const identifier = username || email;
@@ -18,7 +17,12 @@ export const login = async (req, res) => {
             message: "Invalid username/email or password"
         })
     }  
-    const isMatch = await bcrypt.compare(password, user.password);
+    let isMatch;
+    try {
+        isMatch = await bcrypt.compare(password, await user.password);
+    } catch(error){
+        return next(error);
+    }
     
     if(!isMatch){
         return res.status(401).json({
@@ -40,8 +44,15 @@ export const login = async (req, res) => {
     });
 };
 
-export const signup = async (req, res) => {
+export const signup = async (req, res, next) => {
     const { username, email, password } = req.body;  // both contains same value
+
+    let hashedPassword;
+    try {
+        hashedPassword = await bcrypt.hash(password, 10);
+    } catch(error){
+        return next(error);
+    }
 
     const user = users.find(elem =>
         elem.username === username || elem.email === email
@@ -54,8 +65,6 @@ export const signup = async (req, res) => {
         })
     }
 
-    const hashedPassword = bcrypt.hash(password, 10);  
-    
     // add in user array, temporary
     const newUser = {
         username,
@@ -74,7 +83,7 @@ export const signup = async (req, res) => {
 
     // Send a Welcome Email to the user, undo this when in production
     // try {
-    //     console.log("I am here first");
+    //     const { sendWelcomeEmail } = await import("../emails/email.handler.js");
     //     await sendWelcomeEmail(newUser.email, newUser.username, ENV.CLIENT_URL)
     // } catch(error){
     //     console.log("I am here");

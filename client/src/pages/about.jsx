@@ -31,22 +31,6 @@ export default function About() {
         ordinary listening session into a shared experience.
       </p>
 
-      <h2>Connect With Friends</h2>
-
-      <p>
-        Sonic is designed around people, not just playlists. Add friends,
-        see who you are connected with, and make it easier to start listening
-        together whenever you want.
-      </p>
-
-      <h2>Stay Connected</h2>
-
-      <p>
-        Notifications help you keep track of what's happening around you.
-        Whether someone sends you a friend request or something important
-        happens in your Sonic experience, you'll be able to stay informed.
-      </p>
-
       <h2>Your Sonic Profile</h2>
 
       <p>

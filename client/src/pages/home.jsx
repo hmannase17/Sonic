@@ -33,7 +33,7 @@ export default function Home({
             <span className="home-eyebrow">SYNCHRONIZED AUDIO EXPERIENCE</span>
             <h1 className="home-title">Music Sounds Better Together</h1>
             <p className="home-subtitle">
-              Start a room to broadcast your favorite tracks or join friends to listen in perfect sync.
+              Start a room or join your friends to listen to the same track together.
             </p>
           </div>
 

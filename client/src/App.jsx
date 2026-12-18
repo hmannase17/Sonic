@@ -1,4 +1,5 @@
 import "./App.css";
+import { API_URL } from "./utils/api";
 import { useState , useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
@@ -25,7 +26,6 @@ function App() {
   useEffect(() => {
         async function checkAuth() {
             try {
-                const API_URL = import.meta.env.VITE_API_URL;
                 const response = await fetch(`${API_URL}/api/auth/me`,{
                   method: "GET",
                   credentials: "include"  // for the browser to send authentication cookies

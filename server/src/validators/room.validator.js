@@ -179,3 +179,60 @@ export const validateUpdateRoom = (req, res, next) => {
 
     next();
 };
+
+export const validateUpdateQueue = (req, res, next) => {
+    const { roomId } = req.params;
+    const { queue, action, track, trackId } = req.body;
+
+    if (!roomId || typeof roomId !== 'string' || !roomId.trim()) {
+        return res.status(400).json({
+            success: false,
+            code: 'INVALID_ROOM_ID',
+            message: 'Valid room ID is required'
+        });
+    }
+
+    if (queue !== undefined && !Array.isArray(queue)) {
+        return res.status(400).json({
+            success: false,
+            code: 'INVALID_QUEUE',
+            message: 'Queue must be an array of tracks'
+        });
+    }
+
+    if (action !== undefined) {
+        if (!['add', 'remove', 'clear'].includes(action)) {
+            return res.status(400).json({
+                success: false,
+                code: 'INVALID_QUEUE_ACTION',
+                message: 'Action must be one of: add, remove, clear'
+            });
+        }
+
+        if (action === 'add' && (!track || typeof track !== 'object')) {
+            return res.status(400).json({
+                success: false,
+                code: 'INVALID_TRACK',
+                message: 'Track object is required when adding to queue'
+            });
+        }
+
+        if (action === 'remove' && !trackId && (!track || (!track.id && !track.trackId))) {
+            return res.status(400).json({
+                success: false,
+                code: 'INVALID_TRACK_ID',
+                message: 'Track ID is required when removing from queue'
+            });
+        }
+    }
+
+    if (queue === undefined && action === undefined) {
+        return res.status(400).json({
+            success: false,
+            code: 'EMPTY_QUEUE_PAYLOAD',
+            message: 'Provide queue array or a valid queue action (add, remove, clear)'
+        });
+    }
+
+    next();
+};

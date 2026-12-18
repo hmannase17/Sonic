@@ -1,5 +1,6 @@
+import { API_URL } from "../utils/api";
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import Header from "../components/header";
 import Footer from "../components/footer";
 import Animation from "../components/animation";
@@ -9,6 +10,7 @@ import "../styles/join-room.css";
 
 export default function JoinRoom({ isLoggedIn, isNotificationOn, setIsNotificationOn, isFriendOn, setIsFriendOn,}) {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const isPanelOpen = isNotificationOn || isFriendOn;
 
   const [publicRooms, setPublicRooms] = useState([]);  // for public lists
@@ -16,7 +18,8 @@ export default function JoinRoom({ isLoggedIn, isNotificationOn, setIsNotificati
   const [publicRoomsError, setPublicRoomsError] = useState("");
 
   const [activeTab, setActiveTab] = useState("code"); // 'code' | 'browse'
-  const [roomCode, setRoomCode] = useState("");
+  const [enteredCode, setRoomCode] = useState(null);
+  const roomCode = enteredCode ?? searchParams.get("roomId") ?? "";
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isJoining, setIsJoining] = useState(false);
@@ -26,7 +29,7 @@ export default function JoinRoom({ isLoggedIn, isNotificationOn, setIsNotificati
       setIsLoadingRooms(true);
 
       try {
-        const res = await fetch(`${import.meta.env.VITE_API_URL}/api/rooms/public`,{
+        const res = await fetch(`${API_URL}/api/rooms/public`,{
           credentials: "include",
         });
 
@@ -51,7 +54,7 @@ export default function JoinRoom({ isLoggedIn, isNotificationOn, setIsNotificati
       setError("");
 
       try {
-          const res = await fetch(`${import.meta.env.VITE_API_URL}/api/rooms/${encodeURIComponent(roomId)}/join`,
+          const res = await fetch(`${API_URL}/api/rooms/${encodeURIComponent(roomId)}/join`,
               {
                   method: "POST",
                   headers: {
@@ -70,7 +73,7 @@ export default function JoinRoom({ isLoggedIn, isNotificationOn, setIsNotificati
               throw new Error(data.message || "Could not join room.");
           }
 
-          navigate(`/room/${encodeURIComponent(roomId)}`);
+          navigate(`/room/${encodeURIComponent(data.roomId)}`);
 
       } catch (err) {
           setError(err.message || "Something went wrong.");
@@ -154,13 +157,13 @@ export default function JoinRoom({ isLoggedIn, isNotificationOn, setIsNotificati
                   </h3>
 
                   <p className="showcase-desc">
-                    Hop into any room to sync with your friends. Audio packets calibrate automatically to eliminate latency so you hear every note together.
+                    Join a room to listen along. Sonic catches you up to the host when you join.
                   </p>
 
                   <div className="sync-features-list">
                     <div className="sync-feature-item">
                       <span className="feature-dot">♫</span>
-                      <span>Sub-15ms device audio calibration</span>
+                      <span>Automatic playback sync</span>
                     </div>
                     <div className="sync-feature-item">
                       <span className="feature-dot">⚡</span>

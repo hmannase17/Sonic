@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import RoomSettingsModal from "./roomSettingsModal";
 import "../styles/roomHeader.css";
 
@@ -13,59 +12,65 @@ export default function RoomHeader({
   maxParticipants,
   roomData,
   setRoom,
-  onRoomUpdated,  // these are only for additional flexibility
+  onRoomUpdated,
   onCopyInvite,
   onLeaveRoom,
   onOpenSettings,
 }) {
   const [copied, setCopied] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const navigate = useNavigate();
+  const [isLeaving, setIsLeaving] = useState(false);
+  const [actionError, setActionError] = useState("");
 
+  // Component-specific handler: Copy invite link
   const handleCopy = async () => {
+    setActionError("");
+
     try {
       if (onCopyInvite) {
         await onCopyInvite();
       } else {
-        await navigator.clipboard.writeText(window.location.href);
+        const inviteUrl = new URL("/join-room", window.location.origin);
+        inviteUrl.searchParams.set("roomId", roomId);
+        await navigator.clipboard.writeText(inviteUrl.href);
       }
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);  // reset after 2 seconds
+      setTimeout(() => setCopied(false), 2000);
     } catch (err) {
       console.error("Unable to copy:", err);
+      setActionError("Could not copy the invite link. Please try again.");
     }
   };
 
+  // Component-specific handler: Leave room navigation
   const handleLeave = async () => {
-    if (onLeaveRoom) onLeaveRoom();
-    else {
-      try{
-        const res = await fetch(`${import.meta.env.VITE_API_URL}/api/rooms/${roomId}/leave`, {
-          method: "POST",
-          credentials: "include"
-        });
+    setIsLeaving(true);
+    setActionError("");
 
-        const data = await res.json();
-
-        if(!res.ok){
-          throw new Error(data.message || "Unable to leave room.");
-        }
-        navigate("/home");
-      } catch(error){
-        console.log("User could not leave the room:", error);
-      }
+    try {
+      await onLeaveRoom();
+    } catch (err) {
+      console.error("Unable to leave room:", err);
+      setActionError("Could not leave the room. Please try again.");
+    } finally {
+      setIsLeaving(false);
     }
   };
 
+  // Component-specific handler: Open settings modal
   const handleSettings = () => {
-    if (onOpenSettings) onOpenSettings();
-    else setIsSettingsOpen(true);
+    if (onOpenSettings) {
+      onOpenSettings();
+    } else {
+      setIsSettingsOpen(true);
+    }
   };
 
-  // this will be helpful in Popop(Modal)
+  // Component-specific handler: Apply room updates to room state
   const handleRoomUpdated = (updatedRoom) => {
-    if (onRoomUpdated) onRoomUpdated(updatedRoom);
-    else if (setRoom) {
+    if (onRoomUpdated) {
+      onRoomUpdated(updatedRoom);
+    } else if (setRoom) {
       setRoom((prev) => ({
         ...prev,
         ...updatedRoom,
@@ -77,6 +82,7 @@ export default function RoomHeader({
   return (
     <>
       <header className="room-header">
+        {/* Left: Branding without Link */}
         <div className="header-brand">
           <img
             src="/img/logo-without-text.png"
@@ -86,6 +92,7 @@ export default function RoomHeader({
           <span className="header-title">Sonic</span>
         </div>
 
+        {/* Middle: Room Information */}
         <div className="header-room-info">
           <div className="header-room-title">
             <h3>{roomId || "Sonic Room"}</h3>
@@ -104,11 +111,13 @@ export default function RoomHeader({
           </div>
         </div>
 
+        {/* Right: Minimal Expanding Icon Buttons */}
         <div className="header-actions">
           <button
             type="button"
             className={`header-action-btn ${copied ? "copied-btn" : ""}`}
             onClick={handleCopy}
+            disabled={!roomId}
             title={copied ? "Link copied!" : "Copy room link"}
             aria-label={copied ? "Link copied" : "Copy room link"}
           >
@@ -135,6 +144,7 @@ export default function RoomHeader({
             type="button"
             className="header-action-btn leave-room-btn"
             onClick={handleLeave}
+            disabled={!roomId || isLeaving}
             title="Leave room"
             aria-label="Leave room"
           >
@@ -144,11 +154,16 @@ export default function RoomHeader({
         </div>
       </header>
 
+      {actionError && <p role="alert">{actionError}</p>}
+
+      {/* Host Settings Modal */}
       {isHost && (
         <RoomSettingsModal
           isOpen={isSettingsOpen}
           onClose={() => setIsSettingsOpen(false)}
           roomId={roomId}
+          initialRoomData={roomData}
+          existingParticipantsCount={participants || roomData?.participants?.length || 1}
           onRoomUpdated={handleRoomUpdated}
         />
       )}

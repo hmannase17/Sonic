@@ -1,10 +1,10 @@
+import { API_URL } from "../utils/api";
 import Footer from '../components/footer'
 import Animation from "/src/components/animation";
 import { useState } from "react"
 import { Link } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
-const API_URL = import.meta.env.VITE_API_URL;
 
 import "../styles/login.css";
 
@@ -42,7 +42,7 @@ export default function Login({setGlobalUser}){  // global user
 
                             <div className="showcase-details">
                                 <p className="showcase-desc">
-                                     &quot;Music sounds better together. Set up your vibe and play in exact sync with everyone who joins.&quot;
+                                     &quot;Music sounds better together. Start a room and share it with your friends.&quot;
                                 </p>
 
                                 <div className="showcase-sync-indicator">
@@ -149,6 +149,7 @@ function LoginForm({ username, setUsername, setGlobalUser, password, setPassword
     const [message, setMessage] = useState("");
     
     const navigate = useNavigate();
+    const location = useLocation();
 
     async function handleSubmit(e) {
         e.preventDefault();
@@ -177,7 +178,7 @@ function LoginForm({ username, setUsername, setGlobalUser, password, setPassword
             }
     
             setGlobalUser(data.user);
-            navigate("/home");
+            navigate(location.state?.from || "/home", { replace: true });
         } catch (error) {
             console.error(error);
             setMessage("Unable to connect to the server. Please try again.");
@@ -247,6 +248,7 @@ function SignUpForm({username, setUsername, setGlobalUser, email, setEmail, pass
     const [message, setMessage] = useState("");
     
     const navigate = useNavigate();
+    const location = useLocation();
 
     async function handleSubmit(e) {
         e.preventDefault();
@@ -284,7 +286,7 @@ function SignUpForm({username, setUsername, setGlobalUser, email, setEmail, pass
             setGlobalUser(data.user);  // set the object
             setEmail(data.user.email);
     
-            navigate("/home");
+            navigate(location.state?.from || "/home", { replace: true });
 
         } catch (error) {
             console.error(error);

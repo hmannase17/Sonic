@@ -1,7 +1,7 @@
+import { API_URL } from "../utils/api";
 import { useState, useEffect } from "react";
 import "../styles/roomSettingsModal.css";
 
-const API = import.meta.env.VITE_API_URL;
 const MAX_LIMIT = 50;
 const PRESETS = [5, 10, 20, 50];
 
@@ -37,7 +37,7 @@ export default function RoomSettingsModal({ isOpen, onClose, roomId, onRoomUpdat
       setError("");
 
       try {
-        const res = await fetch(`${API}/api/rooms/${encodeURIComponent(roomId)}`, {
+        const res = await fetch(`${API_URL}/api/rooms/${encodeURIComponent(roomId)}`, {
           method: "GET",
           credentials: "include"
         });
@@ -122,7 +122,7 @@ export default function RoomSettingsModal({ isOpen, onClose, roomId, onRoomUpdat
         payload.password = password.trim();
       }
 
-      const res = await fetch(`${API}/api/rooms/${encodeURIComponent(roomId)}/update`, {
+      const res = await fetch(`${API_URL}/api/rooms/${encodeURIComponent(roomId)}/update`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

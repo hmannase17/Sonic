@@ -71,28 +71,6 @@ export default function Profile({
             </div>
           </div>
 
-          {/* Friends card */}
-          <div className="profile-card">
-            <div className="profile-card-header">
-              <span className="profile-card-eyebrow">SOCIAL</span>
-              <h2 className="profile-card-title">Friends</h2>
-            </div>
-            <div className="profile-stats">
-              <div className="stat-item">
-                <span className="stat-value">0</span>
-                <span className="stat-label">Friends</span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-value">0</span>
-                <span className="stat-label">Listening With</span>
-              </div>
-            </div>
-            <div className="profile-friends-empty">
-              <span className="profile-friends-icon">🎧</span>
-              <p>No friends yet. Invite someone to listen together.</p>
-            </div>
-          </div>
-
           {/* Account details card */}
           <div className="profile-card profile-card--wide">
             <div className="profile-card-header">
