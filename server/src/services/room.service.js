@@ -1,6 +1,18 @@
 import { rooms } from '../DB/rooms.js';
-import { users } from '../DB/users.js';
 import { availableTracks } from '../DB/tracks.js';
+
+// Room membership lives for the lifetime of this server process
+const currentRooms = new Map();
+
+export const getCurrentRoomId = (username) => currentRooms.get(username) ?? null;
+
+export const setCurrentRoomId = (username, roomId) => {
+    currentRooms.set(username, roomId);
+};
+
+export const clearCurrentRoomId = (username, roomId) => {
+    if (currentRooms.get(username) === roomId) currentRooms.delete(username);
+};
 
 export const getPublicRoomState = (room) => {
     const { password, ...roomResponse } = room;
@@ -14,11 +26,7 @@ export const removeRoomParticipant = (room, username) => {
     room.participants.splice(index, 1);
     room.updatedAt = new Date();
 
-    const user = users.find(user => user.username === username);
-    if (user?.currentRoomId === room.roomId) {
-        user.currentRoomId = null;
-        user.updatedAt = new Date();
-    }
+    clearCurrentRoomId(username, room.roomId);
 
     if (!room.participants.length) {
         room.status = "inactive";

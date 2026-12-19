@@ -1,8 +1,7 @@
 // temporary data
 import { rooms } from '../DB/rooms.js';
-import { users } from '../DB/users.js';
 import { availableTracks } from '../DB/tracks.js';
-import { removeRoomParticipant } from '../services/room.service.js';
+import { clearCurrentRoomId, removeRoomParticipant, setCurrentRoomId } from '../services/room.service.js';
 import bcrypt from 'bcryptjs';  // for password hashing
 
 // ---------------------- Create Room ----------------
@@ -56,14 +55,7 @@ export const createRoom = async (req, res) => {
         updatedAt: new Date()
     };
 
-    // Update user details in users array
-    const userInDB = users.find(elem => elem.username === reqRoom.hostUsername);
-    if (userInDB) {
-        userInDB.currentRoomId = newRoom.roomId;
-        userInDB.updatedAt = new Date();
-    }
-    req.user.currentRoomId = newRoom.roomId;
-    req.user.updatedAt = new Date();
+    setCurrentRoomId(reqRoom.hostUsername, newRoom.roomId);
 
     // Do not return the password
     const { password, ...roomResponse } = newRoom;
@@ -180,15 +172,7 @@ export const joinRoom = async (req, res) => {
     room.participants.push(newUser);
     room.updatedAt = new Date();
     
-    // Update user details in users array
-    const userInDB = users.find(elem => elem.username === reqRoom.username);
-    if (userInDB) {
-        userInDB.currentRoomId = room.roomId;
-        userInDB.updatedAt = new Date();
-    }
-
-    req.user.currentRoomId = room.roomId;
-    req.user.updatedAt = new Date();
+    setCurrentRoomId(reqRoom.username, room.roomId);
     req.app.locals.publishRoom?.(room.roomId);
 
     return res.status(200).json({
@@ -293,16 +277,11 @@ export const deleteRoom = (req, res) => {
         });    
     }
     
-    // UPDATE user details
+    // Clear room membership for users still listening here
     for (const participant of room.participants) {
-        const userInDB = users.find(user => user.username === participant.username);
-
-        if (userInDB) {
-            userInDB.currentRoomId = null;
-            userInDB.updatedAt = new Date();
-        }
+        clearCurrentRoomId(participant.username, roomId);
     }
-    
+
     // DELETE room
     const roomIdx = rooms.findIndex(elem => elem.roomId === roomId);
     rooms.splice(roomIdx, 1);

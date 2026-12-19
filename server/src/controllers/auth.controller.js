@@ -1,4 +1,4 @@
-import { users } from '../DB/users.js';
+import { createUser, findUserForLogin } from '../DB/userStore.js';
 import { generateToken } from '../lib/utils.js';
 import bcrypt from 'bcryptjs';
 import { ENV } from '../lib/env.js';
@@ -7,33 +7,23 @@ export const login = async (req, res, next) => {
     const { username, email, password } = req.body;  // both contains same value
 
     const identifier = username || email;
-    const user = users.find(elem =>
-        elem.username === identifier || elem.email === identifier
-    );
-
-    if(!user){
-        return res.status(401).json({
-            success: false,
-            message: "Invalid username/email or password"
-        })
-    }  
-    let isMatch;
+    let user;
     try {
-        isMatch = await bcrypt.compare(password, await user.password);
-    } catch(error){
+        user = await findUserForLogin(identifier);
+        const isMatch = user && await bcrypt.compare(password, user.password);
+        if (!isMatch) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid username/email or password"
+            });
+        }
+
+        // Generate JWT and set cookie
+        generateToken(user.username, res);
+    } catch (error) {
         return next(error);
     }
-    
-    if(!isMatch){
-        return res.status(401).json({
-            success: false,
-            message: "Invalid username/email or password"
-        })    
-    }
 
-    // Generate JWT and Set cookie
-    const token = generateToken(user.username, res);
-    
     return res.status(200).json({
         success: true,
         message: "User logged in successfully",
@@ -47,39 +37,22 @@ export const login = async (req, res, next) => {
 export const signup = async (req, res, next) => {
     const { username, email, password } = req.body;  // both contains same value
 
-    let hashedPassword;
+    let newUser;
     try {
-        hashedPassword = await bcrypt.hash(password, 10);
-    } catch(error){
+        const hashedPassword = await bcrypt.hash(password, 10);
+        newUser = await createUser({ username, email, password: hashedPassword });
+        if (!newUser) {
+            return res.status(409).json({
+                success: false,
+                message: "User already exists"
+            });
+        }
+
+        // Generate JWT and set cookie
+        generateToken(newUser.username, res);
+    } catch (error) {
         return next(error);
     }
-
-    const user = users.find(elem =>
-        elem.username === username || elem.email === email
-    );
-
-    if(user){
-        return res.status(409).json({
-            success: false,
-            message: "User already exists"
-        })
-    }
-
-    // add in user array, temporary
-    const newUser = {
-        username,
-        email,
-        password: hashedPassword,
-        avatar: null,
-        bio: "",
-        isVerified: false,
-        createdAt: new Date(),
-        updatedAt: new Date()
-    };
-    users.push(newUser);
-
-    // Generate JWT and Set cookie
-    const token = generateToken(newUser.username, res);
 
     // Send a Welcome Email to the user, undo this when in production
     // try {

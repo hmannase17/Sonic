@@ -2,7 +2,7 @@ import cookieParser from 'cookie-parser';
 import jwt from 'jsonwebtoken';
 import { ENV } from '../lib/env.js';
 import { rooms } from '../DB/rooms.js';
-import { users } from '../DB/users.js';
+import { findUserByUsername } from '../DB/userStore.js';
 import { getPublicRoomState, removeRoomParticipant, updateRoomPlayback } from '../services/room.service.js';
 
 export const setupRoomSockets = (io) => {
@@ -41,7 +41,7 @@ export const setupRoomSockets = (io) => {
     };
 
     io.engine.use(cookieParser());
-    io.use((socket, next) => {
+    io.use(async (socket, next) => {
         let username;
 
         try {
@@ -51,11 +51,18 @@ export const setupRoomSockets = (io) => {
             return next(new Error("Sign in to connect to the room."));
         }
 
+        let user;
+        try {
+            user = await findUserByUsername(username);
+        } catch (error) {
+            return next(new Error("Could not verify the account. Try reconnecting."));
+        }
+
         const roomId = socket.handshake.auth.roomId;
         const room = rooms.find(room => room.roomId === roomId);
         const isMember = room?.participants.some(person => person.username === username);
 
-        if (!isMember || !users.some(user => user.username === username)) {
+        if (!isMember || !user) {
             return next(new Error("Join this room before listening."));
         }
 

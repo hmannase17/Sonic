@@ -7,6 +7,7 @@ import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { ENV } from './lib/env.js';
+import { connectUserStore } from './DB/userStore.js';
 
 import authRoutes from './routes/auth.route.js';
 import roomRoutes from './routes/room.route.js';
@@ -62,6 +63,18 @@ if (existsSync(clientIndex)) {
         res.send('<h1>Sonic Music Server</h1>');
     });
 }
+
+// Return a JSON error if a database request fails
+app.use((error, req, res, next) => {
+    if (res.headersSent) return next(error);
+    console.error("Request failed:", error.name);
+    return res.status(error.status || 500).json({
+        success: false,
+        message: error.status === 400 ? "Invalid request." : "Internal Server Error"
+    });
+});
+
+await connectUserStore();
 
 const PORT = ENV.PORT || 3000;
 
